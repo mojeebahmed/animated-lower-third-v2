@@ -1,0 +1,636 @@
+.component-two-person {
+  --tp-animation-time: var(--alt-1-animation-time);
+  --tp-size: var(--alt-1-size);
+  --tp-margin-h: var(--alt-1-margin-h);
+  --tp-margin-v: var(--alt-1-margin-v);
+  --tp-line-spacing: var(--alt-1-line-spacing);
+  --tp-name-size: var(--alt-1-name-size);
+  --tp-info-size: var(--alt-1-info-size);
+  --tp-name-transform: var(--alt-1-name-transform);
+  --tp-info-transform: var(--alt-1-info-transform);
+  --tp-name-weight: var(--alt-1-name-weight);
+  --tp-info-weight: var(--alt-1-info-weight);
+  --tp-name-color: var(--alt-1-name-color);
+  --tp-info-color: var(--alt-1-info-color);
+  --tp-style-color-1: var(--alt-1-style-color-1);
+  --tp-style-color-2: var(--alt-1-style-color-2);
+  --tp-style-color-3: var(--alt-1-style-color-3);
+  --tp-style-color-4: var(--alt-1-style-color-4);
+  --tp-font: var(--alt-1-font);
+  --tp-logo-size: var(--alt-1-logo-size);
+  --tp-corners: var(--alt-1-corners);
+  --tp-border-thickness: var(--alt-1-border_thickness_amount);
+  --tp-shadows: var(--alt-1-shadows);
+  --tp-shadows-graph: var(--alt-1-shadows-graph);
+  --tp-background: var(--alt-1-background);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--tp-margin-v);
+  width: 100%;
+  padding: 0 var(--tp-margin-h);
+  box-sizing: border-box;
+}
+
+.component-two-person.slot-2 {
+  --tp-animation-time: var(--alt-2-animation-time);
+  --tp-size: var(--alt-2-size);
+  --tp-margin-h: var(--alt-2-margin-h);
+  --tp-margin-v: var(--alt-2-margin-v);
+  --tp-line-spacing: var(--alt-2-line-spacing);
+  --tp-name-size: var(--alt-2-name-size);
+  --tp-info-size: var(--alt-2-info-size);
+  --tp-name-transform: var(--alt-2-name-transform);
+  --tp-info-transform: var(--alt-2-info-transform);
+  --tp-name-weight: var(--alt-2-name-weight);
+  --tp-info-weight: var(--alt-2-info-weight);
+  --tp-name-color: var(--alt-2-name-color);
+  --tp-info-color: var(--alt-2-info-color);
+  --tp-style-color-1: var(--alt-2-style-color-1);
+  --tp-style-color-2: var(--alt-2-style-color-2);
+  --tp-style-color-3: var(--alt-2-style-color-3);
+  --tp-style-color-4: var(--alt-2-style-color-4);
+  --tp-font: var(--alt-2-font);
+  --tp-logo-size: var(--alt-2-logo-size);
+  --tp-corners: var(--alt-2-corners);
+  --tp-border-thickness: var(--alt-2-border_thickness_amount);
+  --tp-shadows: var(--alt-2-shadows);
+  --tp-shadows-graph: var(--alt-2-shadows-graph);
+  --tp-background: var(--alt-2-background);
+}
+
+.component-two-person.hide-anim {
+  display: none;
+}
+
+.component-two-person .tp-stage {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  width: 100%;
+}
+
+.component-two-person .tp-person {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: var(--tp-size);
+  min-height: 1px;
+}
+
+.component-two-person .tp-person.is-empty {
+  visibility: hidden;
+}
+
+.component-two-person .tp-right {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.component-two-person .tp-logo {
+  order: 0;
+  overflow: hidden;
+  min-width: fit-content;
+}
+
+.component-two-person .tp-logo-image {
+  max-height: var(--tp-logo-size);
+  max-width: var(--tp-logo-size);
+  display: flex;
+  position: relative;
+  transition: max-height 0.1s;
+}
+
+.component-two-person .tp-logo.no-logo {
+  margin: 0 !important;
+}
+
+.component-two-person .tp-logo.no-logo > .tp-logo-image {
+  width: 0;
+  height: 0;
+}
+
+.component-two-person .tp-left .tp-logo {
+  margin-right: 0.8em;
+}
+
+.component-two-person .tp-right .tp-logo {
+  margin-left: 0.8em;
+}
+
+.component-two-person .tp-graph-1 {
+  order: 1;
+  position: relative;
+  min-width: 0.3em;
+  height: 3.5em;
+  background: var(--tp-style-color-1);
+  box-shadow: var(--tp-shadows-graph);
+}
+
+.component-two-person .tp-text-content {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.component-two-person .tp-text-mask {
+  overflow: hidden;
+}
+
+.component-two-person .tp-left .tp-text-mask {
+  text-align: left;
+}
+
+.component-two-person .tp-right .tp-text-mask {
+  text-align: right;
+}
+
+.component-two-person .tp-text-content > .tp-text-mask:first-child {
+  height: calc(var(--tp-name-size) + 0.25em);
+  margin-bottom: var(--tp-line-spacing);
+  transition: margin 0.1s;
+}
+
+.component-two-person .tp-text-content > .tp-text-mask:nth-child(2) {
+  height: calc(var(--tp-info-size) + 0.25em);
+}
+
+.component-two-person .tp-name,
+.component-two-person .tp-info {
+  position: relative;
+  display: inline-flex;
+  padding: 0 0.2rem;
+  font-family: var(--tp-font);
+  text-shadow: var(--tp-shadows);
+}
+
+.component-two-person .tp-name {
+  font-size: var(--tp-name-size);
+  font-weight: var(--tp-name-weight);
+  text-transform: var(--tp-name-transform);
+  color: var(--tp-name-color);
+}
+
+.component-two-person .tp-info {
+  font-size: var(--tp-info-size);
+  font-weight: var(--tp-info-weight);
+  text-transform: var(--tp-info-transform);
+  color: var(--tp-info-color);
+}
+
+.component-two-person .tp-right .tp-name {
+  font-weight: var(--tp-right-name-weight, var(--tp-name-weight));
+  text-transform: var(--tp-right-name-transform, var(--tp-name-transform));
+  color: var(--tp-right-name-color, var(--tp-name-color));
+}
+
+.component-two-person .tp-right .tp-info {
+  font-weight: var(--tp-right-info-weight, var(--tp-info-weight));
+  text-transform: var(--tp-right-info-transform, var(--tp-info-transform));
+  color: var(--tp-right-info-color, var(--tp-info-color));
+}
+
+.component-two-person .tp-graph-2 {
+  order: 3;
+  z-index: -1;
+  position: absolute;
+  width: 100%;
+  height: calc(100% + 2em);
+  margin: 0 -1em;
+  padding: 0 1em;
+  box-sizing: border-box;
+  background: var(--tp-style-color-2);
+  opacity: var(--tp-background);
+  border: solid var(--tp-border-thickness);
+  border-color: var(--tp-style-color-3);
+  border-radius: calc(var(--tp-corners) * 1.1);
+  box-shadow: var(--tp-shadows-graph);
+}
+
+.component-two-person .tp-left .tp-graph-2 {
+  left: 0;
+  margin-right: -1.8em;
+  padding-right: 1.8em;
+}
+
+.component-two-person .tp-right .tp-graph-2 {
+  right: 0;
+  margin-left: -1.8em;
+  padding-left: 1.8em;
+}
+
+/* style 1 */
+.component-two-person.style-1 .tp-left .tp-text-content {
+  margin-left: 1.2em;
+}
+
+.component-two-person.style-1 .tp-right .tp-text-content {
+  margin-right: 1.2em;
+}
+
+/* style 2 */
+.component-two-person.style-2 .tp-graph-1,
+.component-two-person.style-2 .tp-graph-2 {
+  display: none;
+}
+
+.component-two-person.style-2 .tp-text-content > .tp-text-mask:first-child {
+  height: calc(var(--tp-name-size) + 1.2rem);
+  padding: 0 0.2rem 0 0;
+}
+
+.component-two-person.style-2 .tp-text-content > .tp-text-mask:nth-child(2) {
+  height: calc(var(--tp-info-size) + 1.2rem);
+  padding: 0 0.2rem 0 0;
+}
+
+.component-two-person.style-2 .tp-text-mask > div {
+  padding: 0.4rem 1.2rem;
+}
+
+.component-two-person.style-2 .tp-text-mask:first-child > div {
+  background: var(--tp-style-color-1);
+  border: solid var(--tp-border-thickness) var(--tp-style-color-3);
+  border-radius: var(--tp-corners);
+  box-shadow: var(--tp-shadows-graph);
+}
+
+.component-two-person.style-2 .tp-text-mask:nth-child(2) > div {
+  background: var(--tp-style-color-2);
+  border: solid var(--tp-border-thickness) var(--tp-style-color-4);
+  border-radius: var(--tp-corners);
+  box-shadow: var(--tp-shadows-graph);
+}
+
+/* style 3 */
+.component-two-person.style-3 .tp-logo {
+  z-index: 1;
+  margin: 0;
+}
+
+.component-two-person.style-3 .tp-logo-image {
+  max-height: 4.5em;
+  max-width: 4.5em;
+}
+
+.component-two-person.style-3 .tp-logo.no-logo {
+  min-width: 5.5em;
+  min-height: 5.5em;
+}
+
+.component-two-person.style-3 .tp-graph-1 {
+  border-radius: 50%;
+  min-width: 5.5em;
+  min-height: 5.5em;
+  box-sizing: border-box;
+  border: var(--tp-border-thickness) solid var(--tp-style-color-3);
+  border-radius: calc(var(--tp-corners) * 1.1);
+}
+
+.component-two-person.style-3 .tp-left .tp-graph-1 {
+  margin-left: -5em;
+}
+
+.component-two-person.style-3 .tp-left .tp-logo.no-logo + .tp-graph-1 {
+  margin-left: -6em;
+}
+
+.component-two-person.style-3 .tp-right .tp-graph-1 {
+  margin-right: -5em;
+}
+
+.component-two-person.style-3 .tp-right .tp-logo.no-logo + .tp-graph-1 {
+  margin-right: -6em;
+}
+
+.component-two-person.style-3 .tp-graph-2 {
+  height: calc(100% - 0.5em);
+  border: var(--tp-border-thickness) solid var(--tp-style-color-4);
+}
+
+.component-two-person.style-3 .tp-left .tp-graph-2 {
+  left: 3.3em;
+  border-left: 0;
+  border-radius: 0 var(--tp-corners) var(--tp-corners) 0;
+}
+
+.component-two-person.style-3 .tp-right .tp-graph-2 {
+  right: 3.3em;
+  border-right: 0;
+  border-radius: var(--tp-corners) 0 0 var(--tp-corners);
+}
+
+.component-two-person.style-3 .tp-left .tp-text-content {
+  position: relative;
+  left: 0.75em;
+}
+
+.component-two-person.style-3 .tp-right .tp-text-content {
+  position: relative;
+  right: 0.75em;
+}
+
+/* Hide bounding box initially for style-3, show only when animating */
+.component-two-person.style-3 .tp-graph-2 {
+  opacity: 0;
+}
+
+/* Animation keyframes copied from LT1 behavior */
+@keyframes animation-left-logo {
+  0% { opacity: 0; right: -30%; }
+  55% { opacity: 0; right: -30%; }
+  100% { opacity: 1; right: 0; }
+}
+
+@keyframes animation-right-logo {
+  0% { opacity: 0; left: -30%; }
+  55% { opacity: 0; left: -30%; }
+  100% { opacity: 1; left: 0; }
+}
+
+@keyframes animation-left-slash {
+  0% { opacity: 0; transform: translate3d(10em, 0, 0); }
+  23% { opacity: 0; transform: translate3d(10em, 0, 0); }
+  50% { opacity: 1; }
+  75% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes animation-right-slash {
+  0% { opacity: 0; transform: translate3d(-6em, 0, 0); }
+  25% { opacity: 0; transform: translate3d(-6em, 0, 0); }
+  50% { opacity: 1; }
+  75% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes animation-left-background {
+  0% { width: 0; padding-left: 0; padding-right: 0; border: 0 solid #00000000; }
+  30% { width: 0; padding-left: 0; padding-right: 0; border: 0 solid #00000000; }
+  100% { width: calc(100% + 2em); }
+}
+
+@keyframes animation-right-background {
+  0% { width: 0; padding-left: 0; padding-right: 0; border: 0 solid #00000000; }
+  30% { width: 0; padding-left: 0; padding-right: 0; border: 0 solid #00000000; }
+  100% { width: calc(100% + 2em); }
+}
+
+@keyframes animation-left-text-1 {
+  0% { left: -102%; }
+  45% { left: -102%; }
+  100% { left: 0; }
+}
+
+@keyframes animation-left-text-2 {
+  0% { left: -102%; }
+  50% { left: -102%; }
+  100% { left: 0; }
+}
+
+@keyframes animation-right-text-1 {
+  0% { right: -102%; }
+  45% { right: -102%; }
+  100% { right: 0; }
+}
+
+@keyframes animation-right-text-2 {
+  0% { right: -102%; }
+  50% { right: -102%; }
+  100% { right: 0; }
+}
+
+@keyframes tp-animation-style3-left-logo {
+  0% { transform: scale(0) rotateZ(90deg); }
+  40% { transform: scale(1) rotateZ(0deg); }
+  100% { transform: scale(1) rotateZ(0deg); }
+}
+
+@keyframes tp-animation-style3-right-logo {
+  0% { transform: scale(0) rotateZ(-90deg); }
+  40% { transform: scale(1) rotateZ(0deg); }
+  100% { transform: scale(1) rotateZ(0deg); }
+}
+
+@keyframes tp-animation-style3-background {
+  0% { width: 0; opacity: 0; border: 0 solid #00000000; }
+  30% { width: 0; opacity: 0; border: 0 solid #00000000; }
+  40% { width: 0; opacity: 0; }
+  80% { opacity: 1; }
+  100% { width: calc(100% - 1em); opacity: 1; }
+}
+
+@keyframes tp-animation-style3-text-1 {
+  0% { bottom: -102%; }
+  40% { bottom: -102%; }
+  100% { bottom: 0; }
+}
+
+@keyframes tp-animation-style3-text-2 {
+  0% { top: -102%; }
+  40% { top: -102%; }
+  100% { top: 0; }
+}
+
+/* animation mapping for left person */
+.component-two-person.animation-in .tp-left > .tp-logo .tp-logo-image,
+.component-two-person.animation-out .tp-left > .tp-logo .tp-logo-image {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+}
+
+.component-two-person.animation-in .tp-left > .tp-logo .tp-logo-image {
+  animation-name: animation-left-logo;
+}
+
+.component-two-person.animation-out .tp-left > .tp-logo .tp-logo-image {
+  animation-name: animation-left-logo;
+  animation-direction: reverse;
+}
+
+.component-two-person.animation-in .tp-left > .tp-graph-1,
+.component-two-person.animation-out .tp-left > .tp-graph-1,
+.component-two-person.animation-in .tp-left > .tp-graph-2,
+.component-two-person.animation-out .tp-left > .tp-graph-2 {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+}
+
+.component-two-person.animation-in.style-1 .tp-left > .tp-graph-1,
+.component-two-person.animation-out.style-1 .tp-left > .tp-graph-1 {
+  animation-name: animation-left-slash;
+}
+
+.component-two-person.animation-in.style-1 .tp-left > .tp-graph-2,
+.component-two-person.animation-out.style-1 .tp-left > .tp-graph-2 {
+  animation-name: animation-left-background;
+}
+
+/* animation mapping for right person */
+.component-two-person.animation-in .tp-right > .tp-logo .tp-logo-image,
+.component-two-person.animation-out .tp-right > .tp-logo .tp-logo-image {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+}
+
+.component-two-person.animation-in .tp-right > .tp-logo .tp-logo-image {
+  animation-name: animation-right-logo;
+}
+
+.component-two-person.animation-out .tp-right > .tp-logo .tp-logo-image {
+  animation-name: animation-right-logo;
+  animation-direction: reverse;
+}
+
+.component-two-person.animation-in .tp-right > .tp-graph-1,
+.component-two-person.animation-out .tp-right > .tp-graph-1,
+.component-two-person.animation-in .tp-right > .tp-graph-2,
+.component-two-person.animation-out .tp-right > .tp-graph-2 {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+}
+
+.component-two-person.animation-in.style-1 .tp-right > .tp-graph-1,
+.component-two-person.animation-out.style-1 .tp-right > .tp-graph-1 {
+  animation-name: animation-right-slash;
+}
+
+.component-two-person.animation-in.style-1 .tp-right > .tp-graph-2,
+.component-two-person.animation-out.style-1 .tp-right > .tp-graph-2 {
+  animation-name: animation-right-background;
+}
+
+/* style 3 graph/logo animation */
+.component-two-person.animation-in.style-3 .tp-left > .tp-logo .tp-logo-image,
+.component-two-person.animation-out.style-3 .tp-left > .tp-logo .tp-logo-image,
+.component-two-person.animation-in.style-3 .tp-right > .tp-logo .tp-logo-image,
+.component-two-person.animation-out.style-3 .tp-right > .tp-logo .tp-logo-image {
+  animation: none;
+  opacity: 1;
+}
+
+.component-two-person.animation-in.style-3 .tp-left > .tp-logo,
+.component-two-person.animation-in.style-3 .tp-left > .tp-graph-1,
+.component-two-person.animation-out.style-3 .tp-left > .tp-logo,
+.component-two-person.animation-out.style-3 .tp-left > .tp-graph-1 {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+  animation-name: tp-animation-style3-left-logo;
+}
+
+.component-two-person.animation-in.style-3 .tp-left .tp-text-mask:first-child > .tp-name,
+.component-two-person.animation-in.style-3 .tp-left .tp-text-mask:nth-child(2) > .tp-info,
+.component-two-person.animation-out.style-3 .tp-left .tp-text-mask:first-child > .tp-name,
+.component-two-person.animation-out.style-3 .tp-left .tp-text-mask:nth-child(2) > .tp-info {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+  animation-name: tp-animation-style3-text-1;
+}
+
+.component-two-person.animation-in.style-3 .tp-left .tp-text-mask:nth-child(2) > .tp-info {
+  animation-name: tp-animation-style3-text-2;
+}
+
+.component-two-person.animation-out.style-3 .tp-left .tp-text-mask:nth-child(2) > .tp-info {
+  animation-name: tp-animation-style3-text-2;
+}
+
+.component-two-person.animation-in.style-3 .tp-right > .tp-logo,
+.component-two-person.animation-in.style-3 .tp-right > .tp-graph-1,
+.component-two-person.animation-out.style-3 .tp-right > .tp-logo,
+.component-two-person.animation-out.style-3 .tp-right > .tp-graph-1 {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+  animation-name: tp-animation-style3-right-logo;
+}
+
+.component-two-person.animation-in.style-3 .tp-right .tp-text-mask:first-child > .tp-name,
+.component-two-person.animation-in.style-3 .tp-right .tp-text-mask:nth-child(2) > .tp-info,
+.component-two-person.animation-out.style-3 .tp-right .tp-text-mask:first-child > .tp-name,
+.component-two-person.animation-out.style-3 .tp-right .tp-text-mask:nth-child(2) > .tp-info {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+  animation-name: tp-animation-style3-text-1;
+}
+
+.component-two-person.animation-in.style-3 .tp-right .tp-text-mask:nth-child(2) > .tp-info {
+  animation-name: tp-animation-style3-text-2;
+}
+
+.component-two-person.animation-out.style-3 .tp-right .tp-text-mask:nth-child(2) > .tp-info {
+  animation-name: tp-animation-style3-text-2;
+}
+
+.component-two-person.animation-in.style-3 .tp-left > .tp-graph-2,
+.component-two-person.animation-out.style-3 .tp-left > .tp-graph-2,
+.component-two-person.animation-in.style-3 .tp-right > .tp-graph-2,
+.component-two-person.animation-out.style-3 .tp-right > .tp-graph-2 {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-duration: var(--tp-animation-time);
+  animation-name: tp-animation-style3-background;
+}
+
+/* text animation */
+.component-two-person:not(.style-3).animation-in .tp-left .tp-text-mask:first-child > .tp-name,
+.component-two-person:not(.style-3).animation-out .tp-left .tp-text-mask:first-child > .tp-name {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-name: animation-left-text-1;
+  animation-duration: var(--tp-animation-time);
+}
+
+.component-two-person:not(.style-3).animation-in .tp-left .tp-text-mask:nth-child(2) > .tp-info,
+.component-two-person:not(.style-3).animation-out .tp-left .tp-text-mask:nth-child(2) > .tp-info {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-name: animation-left-text-2;
+  animation-duration: var(--tp-animation-time);
+}
+
+.component-two-person:not(.style-3).animation-in .tp-right .tp-text-mask:first-child > .tp-name,
+.component-two-person:not(.style-3).animation-out .tp-right .tp-text-mask:first-child > .tp-name {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-name: animation-right-text-1;
+  animation-duration: var(--tp-animation-time);
+}
+
+.component-two-person:not(.style-3).animation-in .tp-right .tp-text-mask:nth-child(2) > .tp-info,
+.component-two-person:not(.style-3).animation-out .tp-right .tp-text-mask:nth-child(2) > .tp-info {
+  animation: cubic-bezier(0.19, 0.76, 0.32, 1) 1 both;
+  animation-name: animation-right-text-2;
+  animation-duration: var(--tp-animation-time);
+}
+
+.component-two-person.animation-out .tp-left > .tp-graph-1,
+.component-two-person.animation-out .tp-left > .tp-graph-2,
+.component-two-person.animation-out .tp-right > .tp-graph-1,
+.component-two-person.animation-out .tp-right > .tp-graph-2,
+.component-two-person.animation-out .tp-left > .tp-logo .tp-logo-image,
+.component-two-person.animation-out .tp-right > .tp-logo .tp-logo-image,
+.component-two-person.animation-out .tp-left .tp-text-mask > div,
+.component-two-person.animation-out .tp-right .tp-text-mask > div,
+.component-two-person.animation-out.style-2 .tp-left .tp-text-mask > div,
+.component-two-person.animation-out.style-2 .tp-right .tp-text-mask > div {
+  animation-direction: reverse;
+}
+
+.component-two-person:not(.style-3).animation-out .tp-left .tp-text-mask:first-child > .tp-name,
+.component-two-person:not(.style-3).animation-out .tp-right .tp-text-mask:first-child > .tp-name,
+.component-two-person:not(.style-3).animation-out .tp-left .tp-text-mask:nth-child(2) > .tp-info,
+.component-two-person:not(.style-3).animation-out .tp-right .tp-text-mask:nth-child(2) > .tp-info {
+  animation-direction: reverse;
+}
+
+/* style-3 specific animations - must come last to override generic rules */
+.component-two-person.animation-out.style-3 .tp-left > .tp-logo,
+.component-two-person.animation-out.style-3 .tp-right > .tp-logo,
+.component-two-person.animation-out.style-3 .tp-left > .tp-graph-1,
+.component-two-person.animation-out.style-3 .tp-right > .tp-graph-1,
+.component-two-person.animation-out.style-3 .tp-left > .tp-graph-2,
+.component-two-person.animation-out.style-3 .tp-right > .tp-graph-2,
+.component-two-person.animation-out.style-3 .tp-left .tp-text-mask:first-child > .tp-name,
+.component-two-person.animation-out.style-3 .tp-right .tp-text-mask:first-child > .tp-name,
+.component-two-person.animation-out.style-3 .tp-left .tp-text-mask:nth-child(2) > .tp-info,
+.component-two-person.animation-out.style-3 .tp-right .tp-text-mask:nth-child(2) > .tp-info {
+  animation-direction: reverse;
+}
+

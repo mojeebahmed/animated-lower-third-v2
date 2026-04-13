@@ -1,0 +1,60 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #202124;
+  color: #f1f3f4;
+}
+
+#app {
+  max-width: 760px;
+  margin: 1rem auto;
+  padding: 1rem;
+}
+
+.panel {
+  background: #2a2b2e;
+  border-radius: 0.6rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.6rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field input,
+.field select {
+  border: 1px solid #4f535a;
+  border-radius: 0.4rem;
+  background: #1d1f21;
+  color: #f1f3f4;
+  padding: 0.45rem 0.55rem;
+}
+
+button {
+  border: none;
+  border-radius: 0.4rem;
+  background: #0b57d0;
+  color: #fff;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2b6fe0;
+}
