@@ -26,7 +26,7 @@
         supportsPerLineTextAnimation: true,
         supportsInOutReverse: true
       },
-      cssPath: "../common/css/style-source.css"
+      cssPath: "../plugins/styles/lower-thirds/original-style-2/style.css"
     },
     apply: apply,
     update: update,

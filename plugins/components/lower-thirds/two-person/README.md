@@ -1,24 +1,29 @@
 # Two Person Lower Third Component
 
-This folder contains the Stage C modularized LT2 component assets.
+Two-person lower third plugin implementation.
 
 ## Structure
 
 - `component/render.global.js`: Runtime render plugin registration for `two-person`
 - `component/render.css`: Component-specific CSS for two-person rendering
-- `component/component.manifest.json`: Metadata for future plugin-registry migration
-- `control-panel/control-panel-modular.global.js`: Stage C control-panel module entry for LT2
+- `control-panel/panel.global.js`: Control panel panel metadata and HTML template
+- `control-panel/control-panel-modular.global.js`: Slot control logic for panel behavior
+- `control-panel/style-control_panel.css`: Control panel styles used by this component
+- `control-panel/cp-icons.css`: Icon styles used by this component
 
-## Compatibility Notes
+## Runtime Behavior
 
-- Active modular pages now load LT2 renderer from this folder.
-- Active modular control panel loads LT2 control-panel module from this folder directly (no shared LT runtime).
-- LT2 panel HTML is dynamically generated at runtime by cloning the injected LT1 panel (Stage D).
-- All legacy `plugins/lower-thirds/two-person/` paths have been removed (Stage E complete).
-- Shared style plugins are loaded from `plugins/styles/lower-thirds/*`.
+- Registers component ID `two-person` in `window.ModularComponents`.
+- Mounts and updates left/right person fields and per-side logo data.
+- Supports style classes (`style-1`, `style-2`, `style-3`) and split alignment behavior.
+- Control panel metadata (`baseSlotIndex`, `cssPaths`, `panelScripts`) is declared in `control-panel/panel.global.js`.
 
-## Migration Status
+## Integration
 
-✅ **Stage C complete**: LT2 component and control-panel module extracted to this folder  
-✅ **Stage D complete**: LT2 panel HTML generated dynamically from injected LT1 template  
-✅ **Stage E complete**: All legacy shim files in `plugins/lower-thirds/` removed
+- Browser source loads `component/render.global.js` through the plugin manifest.
+- Control panel injects panel HTML from `control-panel/panel.global.js` and then loads the component panel script.
+
+## Maintenance Notes
+
+- Keep IDs and class names stable in panel HTML so persisted settings and runtime bindings continue to work.
+- Keep plugin ID `two-person` unchanged unless all references are updated.

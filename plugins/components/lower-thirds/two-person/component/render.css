@@ -1,28 +1,28 @@
 .component-two-person {
-  --tp-animation-time: var(--alt-1-animation-time);
-  --tp-size: var(--alt-1-size);
-  --tp-margin-h: var(--alt-1-margin-h);
-  --tp-margin-v: var(--alt-1-margin-v);
-  --tp-line-spacing: var(--alt-1-line-spacing);
-  --tp-name-size: var(--alt-1-name-size);
-  --tp-info-size: var(--alt-1-info-size);
-  --tp-name-transform: var(--alt-1-name-transform);
-  --tp-info-transform: var(--alt-1-info-transform);
-  --tp-name-weight: var(--alt-1-name-weight);
-  --tp-info-weight: var(--alt-1-info-weight);
-  --tp-name-color: var(--alt-1-name-color);
-  --tp-info-color: var(--alt-1-info-color);
-  --tp-style-color-1: var(--alt-1-style-color-1);
-  --tp-style-color-2: var(--alt-1-style-color-2);
-  --tp-style-color-3: var(--alt-1-style-color-3);
-  --tp-style-color-4: var(--alt-1-style-color-4);
-  --tp-font: var(--alt-1-font);
-  --tp-logo-size: var(--alt-1-logo-size);
-  --tp-corners: var(--alt-1-corners);
-  --tp-border-thickness: var(--alt-1-border_thickness_amount);
-  --tp-shadows: var(--alt-1-shadows);
-  --tp-shadows-graph: var(--alt-1-shadows-graph);
-  --tp-background: var(--alt-1-background);
+  --tp-animation-time: var(--slot-animation-time);
+  --tp-size: var(--slot-size);
+  --tp-margin-h: var(--slot-margin-h);
+  --tp-margin-v: var(--slot-margin-v);
+  --tp-line-spacing: var(--slot-line-spacing);
+  --tp-name-size: var(--slot-name-size);
+  --tp-info-size: var(--slot-info-size);
+  --tp-name-transform: var(--slot-name-transform);
+  --tp-info-transform: var(--slot-info-transform);
+  --tp-name-weight: var(--slot-name-weight);
+  --tp-info-weight: var(--slot-info-weight);
+  --tp-name-color: var(--slot-name-color);
+  --tp-info-color: var(--slot-info-color);
+  --tp-style-color-1: var(--slot-style-color-1);
+  --tp-style-color-2: var(--slot-style-color-2);
+  --tp-style-color-3: var(--slot-style-color-3);
+  --tp-style-color-4: var(--slot-style-color-4);
+  --tp-font: var(--slot-font);
+  --tp-logo-size: var(--slot-logo-size);
+  --tp-corners: var(--slot-corners);
+  --tp-border-thickness: var(--slot-border_thickness_amount);
+  --tp-shadows: var(--slot-shadows);
+  --tp-shadows-graph: var(--slot-shadows-graph);
+  --tp-background: var(--slot-background);
   position: absolute;
   left: 0;
   right: 0;
@@ -30,33 +30,6 @@
   width: 100%;
   padding: 0 var(--tp-margin-h);
   box-sizing: border-box;
-}
-
-.component-two-person.slot-2 {
-  --tp-animation-time: var(--alt-2-animation-time);
-  --tp-size: var(--alt-2-size);
-  --tp-margin-h: var(--alt-2-margin-h);
-  --tp-margin-v: var(--alt-2-margin-v);
-  --tp-line-spacing: var(--alt-2-line-spacing);
-  --tp-name-size: var(--alt-2-name-size);
-  --tp-info-size: var(--alt-2-info-size);
-  --tp-name-transform: var(--alt-2-name-transform);
-  --tp-info-transform: var(--alt-2-info-transform);
-  --tp-name-weight: var(--alt-2-name-weight);
-  --tp-info-weight: var(--alt-2-info-weight);
-  --tp-name-color: var(--alt-2-name-color);
-  --tp-info-color: var(--alt-2-info-color);
-  --tp-style-color-1: var(--alt-2-style-color-1);
-  --tp-style-color-2: var(--alt-2-style-color-2);
-  --tp-style-color-3: var(--alt-2-style-color-3);
-  --tp-style-color-4: var(--alt-2-style-color-4);
-  --tp-font: var(--alt-2-font);
-  --tp-logo-size: var(--alt-2-logo-size);
-  --tp-corners: var(--alt-2-corners);
-  --tp-border-thickness: var(--alt-2-border_thickness_amount);
-  --tp-shadows: var(--alt-2-shadows);
-  --tp-shadows-graph: var(--alt-2-shadows-graph);
-  --tp-background: var(--alt-2-background);
 }
 
 .component-two-person.hide-anim {
@@ -69,6 +42,18 @@
   align-items: flex-end;
   gap: 2rem;
   width: 100%;
+}
+
+.component-two-person.left .tp-stage {
+  justify-content: flex-start;
+}
+
+.component-two-person.center .tp-stage {
+  justify-content: center;
+}
+
+.component-two-person.right .tp-stage {
+  justify-content: flex-end;
 }
 
 .component-two-person .tp-person {

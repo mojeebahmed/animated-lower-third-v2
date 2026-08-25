@@ -1,0 +1,35 @@
+/** Rachni Theme - Two-Person LT2 Component Overrides */
+
+#alt-2-name-appearance, #alt-2-info-appearance,
+#alt-2-right-name-appearance, #alt-2-right-info-appearance {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    padding: 0;
+    float: none;
+    margin: 0;
+    border: 2px solid var(--obs-field-background);
+    box-sizing: border-box;
+}
+
+#alt-2-name-color, #alt-2-info-color,
+#alt-2-right-name-color, #alt-2-right-info-color {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    padding: 0;
+    float: none;
+    margin: 2px;
+    border: 2px solid var(--obs-field-background);
+    box-sizing: border-box;
+}
+
+#alt-2-style-color-1, #alt-2-style-color-2, #alt-2-style-color-3, #alt-2-style-color-4 {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    padding: 0;
+    margin: 2px;
+    border: 2px solid var(--obs-field-background);
+    box-sizing: border-box;
+}

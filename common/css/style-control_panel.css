@@ -222,27 +222,42 @@ body.browser-source.lower-thirds{
 
 /*********************/
 
-.more {
+.more,
+.more-global {
   cursor: pointer;
   width: 100%;
   height: 18px;
   line-height: 17px;
   text-align: right;
 }
-.more div {
+.more-global {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: inline-block;
+  width: auto;
+  float: right;
+  color: inherit;
+  font: inherit;
+}
+.more div,
+.more-global div {
   float: right;
   margin: 2px 0px 2px 1px;
   transition: transform 0.2s;
   background-color: var(--main-color);
 }
-.more.active div {
+.more.active div,
+.more-global.active div {
   transform: rotate(180deg);
   margin-top: 1px;
 }
-.more:before {
+.more:before,
+.more-global:before {
   content: 'Show more';
 }
-.more.active:before {
+.more.active:before,
+.more-global.active:before {
   content: 'Show less';
 }
 
@@ -1448,7 +1463,7 @@ i.alt-icon {
   flex-direction: column;
 }
 .logo-container {
-  width: 96px;
+  width: 51px;
   height: 51px;
   background: var(--obs-field-background);
   border-radius: 3px;
@@ -1498,6 +1513,11 @@ i.alt-icon {
 }
 .logo-container.hide {
   display: none;
+}
+
+.textfields-container {
+  flex: 1;
+  min-width: 0;
 }
 
 .person-edit-group {

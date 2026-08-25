@@ -5,8 +5,12 @@
 			window.__lt1ControlPanelIsolatedLoaded = true;
 
 			// ── Modular bus ──────────────────────────────────────────────
-			var runtime = window.ModularRuntime;
-			var bus = runtime.createEventBus("obs-lower-thirds-modular");
+			var bus = window.ControlPanelModularUtils && typeof window.ControlPanelModularUtils.getEventBus === "function"
+				? window.ControlPanelModularUtils.getEventBus("obs-lower-thirds-modular")
+				: {
+					emit: function () {},
+					on: function () { return function () {}; }
+				};
 
 			// ── Default values ───────────────────────────────────────────
 			var default_style = 1;
@@ -68,23 +72,11 @@
 			var masterSwitchIsOn = false;
 			var alt_1_logo_default = "../logos/logo_1.png";
 			var alt_2_logo_default = "../logos/logo_2.png";
-			var alt_1_component_type = "single-person";
-			var alt_1_style, alt_1_inverse_ratio;
-			var alt_1_name_size, alt_1_info_size, alt_1_size, alt_1_line_spacing;
-			var alt_1_margin_h, alt_1_margin_v, alt_1_font;
-			var alt_1_logo_size, alt_1_shadow_amount, alt_1_corners;
-			var alt_1_border_thickness_amount;
-			var alt_1_shadows, alt_1_lock_active, alt_1_oneshot;
-			var alt_1_autoload, alt_1_autotrigger, alt_1_jumpnext, alt_1_waiting_time;
-			var alt_2_autoload, alt_2_autotrigger, alt_2_jumpnext, alt_2_waiting_time;
-			var alt_1_active_time_monitor = 0;
-			var alt_1_inactive_time_monitor = 0;
-			var alt_2_active_time_monitor = 0;
-			var alt_2_inactive_time_monitor = 0;
 			var slotStatusState = {
 				1: { activeCounter: 0, inactiveCounter: 0, activeIsOn: false, inactiveIsOn: false },
 				2: { activeCounter: 0, inactiveCounter: 0, activeIsOn: false, inactiveIsOn: false }
 			};
+			var slotRuntimeState = {};
 			var slotDeleted = false;
 			var fontlist_names = ["'Open Sans', sans-serif","'Poppins', sans-serif","'Raleway', sans-serif","'Anonymous Pro', monospace","'Patua One', cursive","'Abril Fatface', cursive","'Lora', serif","'Cookie', cursive","'Oleo Script', cursive","'Kalam', cursive","'Fredoka One', cursive"];
 			var fontlist_urls = [];
@@ -100,10 +92,103 @@
 					globalConfig.style.maxHeight = globalConfig.scrollHeight + "px";
 				}
 			}
+			window.updateMoreMaxHeight = updateMoreMaxHeight;
+
+			function isControllerManagedSlot(index) {
+				var utils = window.ControlPanelModularUtils;
+				if (utils && typeof utils.isControllerManagedSlot === "function") {
+					return utils.isControllerManagedSlot(index);
+				}
+				var slotContainer = document.getElementById("alt_" + index);
+				return !!(slotContainer && slotContainer.getAttribute("data-controller-mounted") === "true");
+			}
+
+			function isControllerManagedElement(element) {
+				var utils = window.ControlPanelModularUtils;
+				if (utils && typeof utils.isControllerManagedElement === "function") {
+					return utils.isControllerManagedElement(element);
+				}
+				return !!(element && element.closest && element.closest('[data-controller-mounted="true"]'));
+			}
+
+			function getControlSlotIndexes() {
+				var utils = window.ControlPanelModularUtils;
+				if (utils && typeof utils.getControlSlotIndexes === "function") {
+					return utils.getControlSlotIndexes();
+				}
+				return [1, 2];
+			}
+
+			function getConfiguredControlSlots() {
+				var utils = window.ControlPanelModularUtils;
+				if (utils && typeof utils.getConfiguredControlSlots === "function") {
+					return utils.getConfiguredControlSlots();
+				}
+				return [];
+			}
+
+			function getSlotRuntime(index) {
+				if (!slotRuntimeState[index]) {
+					slotRuntimeState[index] = {
+						autoload: false,
+						autotrigger: false,
+						jumpnext: false,
+						waitingTime: 4,
+						componentType: index === 1 ? "single-person" : "two-person"
+					};
+				}
+				return slotRuntimeState[index];
+			}
+
+			function storageReadByControlId(controlId) {
+				var utils = window.ControlPanelModularUtils || {};
+				if (typeof utils.storageReadByControlId === "function") {
+					return utils.storageReadByControlId(controlId);
+				}
+				return localStorage.getItem(controlId);
+			}
+
+			function storageWriteByControlId(controlId, value) {
+				var utils = window.ControlPanelModularUtils || {};
+				if (typeof utils.storageWriteByControlId === "function") {
+					utils.storageWriteByControlId(controlId, value);
+					return;
+				}
+				localStorage.setItem(controlId, value);
+			}
+
+			function storageReadGlobalKey(key) {
+				var utils = window.ControlPanelModularUtils || {};
+				if (typeof utils.storageReadGlobalKey === "function") {
+					return utils.storageReadGlobalKey(key);
+				}
+				return localStorage.getItem(key);
+			}
+
+			function storageWriteGlobalKey(key, value) {
+				var utils = window.ControlPanelModularUtils || {};
+				if (typeof utils.storageWriteGlobalKey === "function") {
+					utils.storageWriteGlobalKey(key, value);
+					return;
+				}
+				localStorage.setItem(key, value);
+			}
+
+			function storageRemoveGlobalKey(key) {
+				var utils = window.ControlPanelModularUtils || {};
+				if (typeof utils.storageRemoveGlobalKey === "function") {
+					utils.storageRemoveGlobalKey(key);
+					return;
+				}
+				localStorage.removeItem(key);
+			}
 
 			function updateCustomTimeIndicators() {
 				[1, 2].forEach(function (index) {
 					var prefix = "#alt-" + index;
+					if (isControllerManagedSlot(index)) {
+						return;
+					}
 					var hasCustomTimes =
 						!!($(prefix + "-animation-time").val()) ||
 						(!!($(prefix + "-active-time").val()) && $(prefix + "-active-time").val() !== "Infinity") ||
@@ -117,6 +202,9 @@
 
 			function syncBorderControls(index) {
 				var prefix = "#alt-" + index;
+				if (isControllerManagedSlot(index)) {
+					return;
+				}
 				var thickness = $(prefix + "-border-thickness");
 				var color = $(prefix + "-border-color");
 				var enabled = thickness.is(":checked") || color.is(":checked");
@@ -142,23 +230,32 @@
 			}
 
 			function syncLtTypeUI(slotIndex) {
+				var controlSlots = getConfiguredControlSlots();
+
+				function getConfiguredSlotIndexes() {
+					if (controlSlots.length) {
+						return controlSlots.map(function (slot, idx) { return idx + 1; });
+					}
+					return [1, 2];
+				}
+
 				function apply(index) {
 					var prefix = "#alt-" + index;
-					var componentType = index === 1 ? "single-person" : "two-person";
+					if (isControllerManagedSlot(index)) {
+						return;
+					}
+					var configured = controlSlots[index - 1] || {};
+					var componentType = configured.componentId || $(prefix + "-component-type").val() || (index === 1 ? "single-person" : "two-person");
 					$(prefix + "-component-type").val(componentType);
 					var isTwoPerson = componentType === "two-person";
 					$(prefix + "-right-person").toggleClass("is-hidden", !isTwoPerson);
 					$(prefix + "-align-left, " + prefix + "-align-center, " + prefix + "-align-right").prop("disabled", isTwoPerson);
-					if (index === 1) {
-						alt_1_component_type = componentType;
-					}
 				}
 
 				if (slotIndex === 1 || slotIndex === 2) {
 					apply(slotIndex);
 				} else {
-					apply(1);
-					apply(2);
+					getConfiguredSlotIndexes().forEach(apply);
 				}
 			}
 
@@ -170,14 +267,48 @@
 				$("#alt-2-component-type").val("two-person").prop("disabled", true).closest(".lt-type-control").addClass("is-hidden");
 			}
 
+			function resolvePanelContainer(componentId, fallbackId, options) {
+				if (typeof window.resolveModularControlContainer === "function") {
+					return window.resolveModularControlContainer(componentId, fallbackId, options || {});
+				}
+
+				var sortable = document.getElementById("sortable");
+				var controlSlots = getConfiguredControlSlots();
+				var i;
+				var byMeta;
+
+				for (i = 0; i < controlSlots.length; i++) {
+					if ((controlSlots[i] && controlSlots[i].componentId) === componentId) {
+						byMeta = document.getElementById("alt_" + (i + 1));
+						if (byMeta) {
+							return byMeta;
+						}
+					}
+				}
+
+				if (sortable) {
+					byMeta = sortable.querySelector('.sortees[data-component-id="' + componentId + '"]');
+					if (byMeta) {
+						return byMeta;
+					}
+				}
+
+				return document.getElementById(fallbackId);
+			}
+
 			// ── Inject component panel HTML from ModularPanels registry ──
 			(function () {
 				var panels = window.ModularPanels;
 				var lt1Panel = panels && panels["single-person"] && panels["single-person"].html;
 				if (lt1Panel) {
-					var container = document.getElementById("alt_1");
+					var container = resolvePanelContainer("single-person", "alt_1", {
+						panelKey: "single-person",
+						slotId: "slot-1"
+					});
 					if (container) {
-						container.innerHTML = lt1Panel;
+						if (!container.innerHTML || !container.querySelector('[id$="-config-content"]')) {
+							container.innerHTML = lt1Panel;
+						}
 						if (window.jscolor && typeof window.jscolor.install === "function") {
 							window.jscolor.install();
 						}
@@ -190,6 +321,9 @@
 			// ── Accordion ────────────────────────────────────────────────
 			var acc = document.getElementsByClassName("accordion");
 			for (var i = 0; i < acc.length; i++) {
+				if (isControllerManagedElement(acc[i])) {
+					continue;
+				}
 				acc[i].onclick = function () {
 					this.classList.toggle("active");
 					var hidable = this.nextElementSibling;
@@ -203,6 +337,12 @@
 
 			var more = document.getElementsByClassName("more");
 			for (var i = 0; i < more.length; i++) {
+				if (more[i].closest && more[i].closest("#alt-main-config-content")) {
+					continue;
+				}
+				if (isControllerManagedElement(more[i])) {
+					continue;
+				}
 				more[i].onclick = function () {
 					this.classList.toggle("active");
 					var hideMore = this.nextElementSibling;
@@ -211,10 +351,10 @@
 						hideMore.style.display = "";
 					} else {
 						hideMore.style.display = "block";
-						if (!document.querySelector(".tablinks.active")) {
-							var defaultTab = document.getElementById("defaultTab");
+						if (!hideMore.querySelector(".tablinks.active")) {
+							var defaultTab = hideMore.querySelector(".tablinks");
 							if (defaultTab) {
-								defaultTab.click();
+								openTab(defaultTab, "appearance");
 							}
 						}
 						hideMore.style.maxHeight = hideMore.scrollHeight + "px";
@@ -224,11 +364,13 @@
 			}
 
 			// ── Theme ────────────────────────────────────────────────────
-			var theme = localStorage.getItem('theme') ? localStorage.getItem('theme') : 'dark';
-			$('head').append('<link rel="stylesheet" href="../common/css/themes/' + theme + '/theme.css"/>');
+			var theme = storageReadGlobalKey('theme') ? storageReadGlobalKey('theme') : 'dark';
+			if ($('link[href="../common/css/themes/' + theme + '/theme.css"]').length === 0) {
+				$('head').append('<link rel="stylesheet" href="../common/css/themes/' + theme + '/theme.css"/>');
+			}
 
 			function changeTheme(newTheme) {
-				$('link[href="../common/css/themes/' + theme + '/theme.css"]').remove();
+				$('link[href^="../common/css/themes/"]').remove();
 				var head = document.getElementsByTagName('head')[0];
 				var link = document.createElement('link');
 				link.rel = "stylesheet";
@@ -239,21 +381,31 @@
 			window.changeTheme = changeTheme;
 
 			var themes = ['acri', 'dark', 'rachni'];
-			$.each(themes, function (i) {
-				var selected = (themes[i] === theme) ? 'selected' : '';
-				$('#alt-main-config-content #theme').append('<option name="' + themes[i] + '" ' + selected + '>' + themes[i] + '</option>');
-			});
+			(function populateThemeOptions() {
+				var themeSelect = $('#alt-main-config-content #theme');
+				if (!themeSelect.length) {
+					return;
+				}
+				themeSelect.empty();
+				$.each(themes, function (i) {
+					var selected = (themes[i] === theme) ? 'selected' : '';
+					themeSelect.append('<option name="' + themes[i] + '" ' + selected + '>' + themes[i] + '</option>');
+				});
+			})();
 
 			// ── Tabs ─────────────────────────────────────────────────────
 			function openTab(element, tabName) {
-				var tabcontent = document.getElementsByClassName("tabcontent");
+				var scope = element && typeof element.closest === "function"
+					? (element.closest(".hidableMore") || element.closest(".hide-more"))
+					: null;
+				var tabcontent = scope ? scope.getElementsByClassName("tabcontent") : document.getElementsByClassName("tabcontent");
 				for (var i = 0; i < tabcontent.length; i++) {
 					tabcontent[i].style.display = "none";
 					tabcontent[i].style.maxHeight = null;
 				}
-				var tablinks = document.getElementsByClassName("tablinks");
+				var tablinks = scope ? scope.getElementsByClassName("tablinks") : document.getElementsByClassName("tablinks");
 				for (var j = 0; j < tablinks.length; j++) { tablinks[j].classList.remove("active"); }
-				var target = document.getElementById("tab-" + tabName);
+				var target = scope ? scope.querySelector('[id="tab-' + tabName + '"]') : document.getElementById("tab-" + tabName);
 				if (target) {
 					target.style.display = "block";
 					target.style.maxHeight = target.scrollHeight + "px";
@@ -264,10 +416,10 @@
 			window.openTab = openTab;
 
 			// ── Custom fonts ─────────────────────────────────────────────
-			if (localStorage.getItem("customFonts") == null) {
+			if (storageReadGlobalKey("customFonts") == null) {
 				customFonts = 0;
 			} else {
-				customFonts = Number(localStorage.getItem("customFonts"));
+				customFonts = Number(storageReadGlobalKey("customFonts"));
 			}
 			for (var i = 0; i < customFonts; i++) {
 				var fn = i + 1;
@@ -289,8 +441,8 @@
 				});
 				$('.font-storable').each(function () {
 					var id = $(this).attr('id');
-					if (localStorage.getItem(id)) { $(this).val(localStorage.getItem(id)); }
-					if (fontlist_names.indexOf(localStorage.getItem(id)) === -1) { $(this).val("'Open Sans', sans-serif"); }
+					if (storageReadByControlId(id)) { $(this).val(storageReadByControlId(id)); }
+					if (fontlist_names.indexOf(storageReadByControlId(id)) === -1) { $(this).val("'Open Sans', sans-serif"); }
 				});
 			}
 
@@ -303,22 +455,25 @@
 					$('#custom-font-list ul').append('<li><div class="font-name-added slot-storable" id="font-name-added-' + howMany + '">' + fname + '</div><div class="font-url-added slot-storable" id="font-url-added-' + howMany + '">' + furl + '</div><div class="delete-font"><div class="icon icon-trash"></div></div></li>');
 					fontlist_names.push(fname); fontlist_urls.push(furl);
 					$('.font-storable').each(function () { $(this).append('<option value="' + fname + '">' + fname + '</option>'); });
-					localStorage.setItem("customFonts", howMany);
-					localStorage.setItem('font-name-added-' + howMany, fname);
-					localStorage.setItem('font-url-added-' + howMany, furl);
+					storageWriteGlobalKey("customFonts", howMany);
+					storageWriteGlobalKey('font-name-added-' + howMany, fname);
+					storageWriteGlobalKey('font-url-added-' + howMany, furl);
 					var gcfgH = Number(document.getElementById("global-configuration").style.maxHeight.replace(/px/g, ''));
 					document.getElementById("global-configuration").style.maxHeight = gcfgH + 28 + "px";
-					document.getElementById("more-settings").style.maxHeight = gcfgH + 28 + "px";
+					var globalMoreSettings = document.getElementById("global-more-settings") || document.getElementById("more-settings");
+					if (globalMoreSettings) {
+						globalMoreSettings.style.maxHeight = gcfgH + 28 + "px";
+					}
 				}
 			});
 
 			$('#custom-font-list ul').on('click', 'li > .delete-font', function () {
 				var howMany = $('#custom-font-list ul li').length - 1;
 				$(this).closest('li').remove();
-				localStorage.setItem("customFonts", howMany);
+				storageWriteGlobalKey("customFonts", howMany);
 				for (var i = 20; i > howMany; i--) {
-					localStorage.removeItem('font-name-added-' + i);
-					localStorage.removeItem('font-url-added-' + i);
+					storageRemoveGlobalKey('font-name-added-' + i);
+					storageRemoveGlobalKey('font-url-added-' + i);
 				}
 			});
 
@@ -402,17 +557,43 @@
 			}
 			function exportData() {
 				var allData = getLocalStorage();
-				document.getElementById("dataInput").value = allData;
+				var dataInput = document.getElementById("dataInput");
+				if (!dataInput) {
+					return;
+				}
+				dataInput.value = allData;
 				openExportPopup();
-				document.getElementById("dataInput").select();
-				document.execCommand("copy");
+				dataInput.select();
+				try {
+					document.execCommand("copy");
+				} catch (e) {
+					// Leave the popup open with selected JSON for manual copy.
+				}
 			}
 			window.exportData = exportData;
-			document.getElementById('importFile').onchange = function () {
-				var reader = new FileReader();
-				reader.onload = function (e) { localStorage.clear(); writeLocalStorage(e.target.result); };
-				reader.readAsText(this.files[0]);
-			};
+			(function bindImportHandler() {
+				var importInput = document.getElementById('importFile');
+				if (!importInput || importInput.getAttribute("data-import-bound") === "true") {
+					return;
+				}
+				importInput.setAttribute("data-import-bound", "true");
+				importInput.onchange = function () {
+					if (!this.files || !this.files[0]) {
+						return;
+					}
+					var reader = new FileReader();
+					reader.onload = function (e) {
+						try {
+							JSON.parse(e.target.result);
+							localStorage.clear();
+							writeLocalStorage(e.target.result);
+						} catch (error) {
+							window.alert("Import failed: invalid JSON backup file.");
+						}
+					};
+					reader.readAsText(this.files[0]);
+				};
+			})();
 
 			// ── Logo and slot helpers ─────────────────────────────────────
 			function checkLogos() {
@@ -461,7 +642,7 @@
 
 				function persistSlotValues(slotEl) {
 					$(slotEl).children('.slot-storable').each(function () {
-						localStorage.setItem($(this).attr('id'), $(this).text());
+						storageWriteByControlId($(this).attr('id'), $(this).text());
 					});
 				}
 
@@ -482,6 +663,7 @@
 						if (right_name_id) { $('#' + right_name_id)[0].innerHTML = ""; }
 						if (right_info_id) { $('#' + right_info_id)[0].innerHTML = ""; }
 						if (right_logo_id) { $('#' + right_logo_id)[0].innerHTML = ""; }
+						updateMemorySlotTooltips();
 						persistSlotValues(document.getElementById(slot_id));
 						refreshData();
 						slotDeleted = true;
@@ -502,6 +684,7 @@
 									$('#' + $(this).children('.stored-right-name').attr('id'))[0].innerHTML = rnv;
 									$('#' + $(this).children('.stored-right-info').attr('id'))[0].innerHTML = riv;
 								}
+								updateMemorySlotTooltips();
 								persistSlotValues(this);
 								refreshData();
 							}
@@ -578,36 +761,40 @@
 			// ── Appearance & style restrictions ───────────────────────────
 			function getAppearance() {
 				enforceFixedLtTypes();
-				alt_1_component_type = "single-person";
-				alt_1_style = $("#alt-1-style").val() || default_style;
-				$("#alt-1-style").val(alt_1_style);
-				alt_1_inverse_ratio = $("#alt-1-inverse-ratio").val() || default_inverse_ratio;
-				alt_1_name_size = 1 + alt_1_inverse_ratio * 0.1;
-				alt_1_info_size = 2 - alt_1_inverse_ratio * 0.1;
-				alt_1_line_spacing = $("#alt-1-line-spacing").val() || default_line_spacing;
-				alt_1_size = $("#alt-1-size").val() || default_size;
-				alt_1_logo_size = Number($("#alt-1-logo-size").val()) * 0.25 + 3.5 || default_logo_size_em;
-				alt_1_shadow_amount = $("#alt-1-shadow-amount").val() * 0.1 || default_shadow_amount_em;
-				alt_1_corners = (Number($("#alt-1-corners").val()) * 0.25) || default_corners;
-				alt_1_border_thickness_amount = $("#alt-1-border-thickness-amount").val() || default_border_thickness_amount;
-				alt_1_margin_h = $("#alt-1-margin-h").val() || default_margin_h;
-				alt_1_margin_v = $("#alt-1-margin-v").val() || default_margin_v;
-				alt_1_waiting_time = Number($("#alt-1-animation-time").val() || $("#global-animation-time").val() || 4);
-				alt_2_waiting_time = Number($("#alt-2-animation-time").val() || $("#global-animation-time").val() || 4);
-				alt_1_autoload = $("#alt-1-autoload").is(":checked");
-				alt_2_autoload = $("#alt-2-autoload").is(":checked");
-				alt_1_autotrigger = $("#alt-1-autotrigger").is(":checked");
-				alt_2_autotrigger = $("#alt-2-autotrigger").is(":checked");
-				syncLtTypeUI(1);
-				syncBorderControls(1);
+				getControlSlotIndexes().forEach(function (index) {
+					var runtimeState = getSlotRuntime(index);
+					var prefix = "#alt-" + index;
+					runtimeState.waitingTime = Number($(prefix + "-animation-time").val() || $("#global-animation-time").val() || 4);
+					runtimeState.autoload = $(prefix + "-autoload").is(":checked");
+					runtimeState.autotrigger = $(prefix + "-autotrigger").is(":checked");
+					runtimeState.componentType = $(prefix + "-component-type").val() || runtimeState.componentType;
+				});
+				syncLtTypeUI();
+				(function () {
+					var controlSlots = getConfiguredControlSlots();
+					if (controlSlots.length) {
+						controlSlots.forEach(function (slot, idx) {
+							syncBorderControls(idx + 1);
+						});
+						return;
+					}
+					syncBorderControls(1);
+					syncBorderControls(2);
+				}());
 				
 				updateCustomTimeIndicators();
 				styleRestrictions();
 			}
 
 			function styleRestrictions() {
+				var controlSlots = getConfiguredControlSlots();
+
 				function apply(index) {
-					if (!document.getElementById("alt_" + index)) {
+					var slotContainer = document.getElementById("alt_" + index);
+					if (!slotContainer) {
+						return;
+					}
+					if (isControllerManagedSlot(index)) {
 						return;
 					}
 					var prefix = "#alt-" + index;
@@ -629,7 +816,7 @@
 							}
 							if (logoEl) {
 								logoEl.disabled = false;
-								var savedLogo1 = localStorage.getItem("alt-" + index + "-logo");
+								var savedLogo1 = storageReadByControlId("alt-" + index + "-logo");
 								if (savedLogo1 !== null) { $(logoEl).prop('checked', savedLogo1 === 'true'); }
 							}
 							var logoSize1 = document.getElementById("alt-" + index + "-logo-size");
@@ -652,7 +839,7 @@
 							}
 							if (logoEl) {
 								logoEl.disabled = false;
-								var savedLogo3 = localStorage.getItem("alt-" + index + "-logo");
+								var savedLogo3 = storageReadByControlId("alt-" + index + "-logo");
 								if (savedLogo3 !== null) { $(logoEl).prop('checked', savedLogo3 === 'true'); }
 							}
 							var logoSize3 = document.getElementById("alt-" + index + "-logo-size");
@@ -662,11 +849,19 @@
 					}
 				}
 
+				if (controlSlots.length) {
+					controlSlots.forEach(function (slot, idx) {
+						apply(idx + 1);
+					});
+					return;
+				}
 				apply(1);
+				apply(2);
 			}
 
 			// ── Switch state ──────────────────────────────────────────────
 			function checkSwitches() {
+				var utils = window.ControlPanelModularUtils || {};
 				masterSwitchIsOn = document.getElementById("lower-thirds-masterswitch").checked;
 				if (masterSwitchIsOn) {
 					document.getElementById("alt-main-config-content").classList.add("active");
@@ -674,76 +869,64 @@
 					document.getElementById("alt-main-config-content").classList.remove("active");
 				}
 
-				if (masterSwitchIsOn && document.getElementById("lower-thirds-switch1").checked) {
-					var name1 = $("#alt-1-name").val(), info1 = $("#alt-1-info").val();
-					var rightName1 = $("#alt-1-right-name").val(), rightInfo1 = $("#alt-1-right-info").val();
-					var hasLeft = name1 && info1;
-					var hasRight = alt_1_component_type === "two-person" ? (rightName1 && rightInfo1) : false;
-					var slot1Status = slotStatusState[1] || {};
-					if ((hasLeft || hasRight) && !slot1Status.inactiveIsOn) {
-						document.getElementById("alt-1-config-content").classList.remove("inactive");
-						document.getElementById("alt-1-config-content").classList.add("active");
-						alt_1_jumpnext = true;
-					} else {
-						document.getElementById("alt-1-config-content").classList.remove("active");
-						document.getElementById("alt-1-config-content").classList.add("inactive");
-					}
-				} else {
-					document.getElementById("alt-1-config-content").className = '';
-					if (masterSwitchIsOn && !document.getElementById("lower-thirds-switch1").checked) {
-						// off state keeps no class
-					}
-				}
+				getControlSlotIndexes().forEach(function (index) {
+					var prefix = "#alt-" + index;
+					var slotSwitch = document.getElementById("lower-thirds-switch" + index);
+					var slotContainer = document.getElementById("alt_" + index);
+					var configContent = document.getElementById("alt-" + index + "-config-content");
+					var runtimeState = getSlotRuntime(index);
+					var componentType = $(prefix + "-component-type").val() || runtimeState.componentType;
+					var nameVal = $(prefix + "-name").val();
+					var infoVal = $(prefix + "-info").val();
+					var rightNameVal = $(prefix + "-right-name").val();
+					var rightInfoVal = $(prefix + "-right-info").val();
+					var hasLeft = nameVal && infoVal;
+					var hasRight = componentType === "two-person" ? (rightNameVal && rightInfoVal) : false;
+					var slotStatus = slotStatusState[index] || {};
 
-				if (masterSwitchIsOn && document.getElementById("lower-thirds-switch2") && document.getElementById("lower-thirds-switch2").checked) {
-					var leftName2 = $("#alt-2-name").val(), leftInfo2 = $("#alt-2-info").val();
-					var rightName2 = $("#alt-2-right-name").val(), rightInfo2 = $("#alt-2-right-info").val();
-					var slot2Status = slotStatusState[2] || {};
-					if (((leftName2 && leftInfo2) || (rightName2 && rightInfo2)) && !slot2Status.inactiveIsOn) {
-						document.getElementById("alt-2-config-content").classList.remove("inactive");
-						document.getElementById("alt-2-config-content").classList.add("active");
-						alt_2_jumpnext = true;
-					} else {
-						document.getElementById("alt-2-config-content").classList.remove("active");
-						document.getElementById("alt-2-config-content").classList.add("inactive");
+					runtimeState.componentType = componentType;
+					if (isControllerManagedSlot(index)) {
+						return;
 					}
-				} else {
-					if (document.getElementById("alt-2-config-content")) {
-						document.getElementById("alt-2-config-content").className = '';
+					if (!slotSwitch || !configContent) {
+						return;
 					}
-				}
+
+					if (utils && typeof utils.updatePanelVisualState === "function" && utils.updatePanelVisualState({
+						configContent: configContent,
+						masterSwitch: document.getElementById("lower-thirds-masterswitch"),
+						slotSwitch: slotSwitch
+					}, {
+						hasContent: hasLeft || hasRight,
+						inactiveIsOn: slotStatus.inactiveIsOn
+					})) {
+						runtimeState.jumpnext = true;
+					}
+				});
 			}
 
 			// ── Send to modular bus ───────────────────────────────────────
 			function colorToCSS(value, fallback) {
-				if (value === undefined || value === null) {
-					return fallback;
+				var utils = window.ControlPanelModularUtils;
+				if (utils && typeof utils.colorToCSS === "function") {
+					return utils.colorToCSS(value, fallback);
 				}
-				var raw = String(value).trim();
-				if (!raw) {
-					return fallback;
-				}
-				if (/^(rgba?|hsla?)\(/i.test(raw) || raw === "transparent" || raw === "none") {
-					return raw;
-				}
-				if (raw.charAt(0) === '#') {
-					return raw;
-				}
-				if (/^[0-9a-fA-F]{3,8}$/.test(raw)) {
-					return '#' + raw;
-				}
-				return raw;
+				return fallback;
 			}
 
 			function function_send() {
+				var utils = window.ControlPanelModularUtils || {};
 				var global_lock_active = document.getElementById("global-lock-active").checked;
 				var global_active_time = $("#global-active-time").val() || 25;
 				var global_inactive_time = $("#global-inactive-time").val() || 420;
 				var global_oneshot = document.getElementById("global-oneshot").checked;
+				var controlSlots = getConfiguredControlSlots();
 
 				function styleIdFromStyle(styleValue) {
-					if (String(styleValue) === "2") { return "original-style-2"; }
-					if (String(styleValue) === "3") { return "original-style-3"; }
+					var utils = window.ControlPanelModularUtils;
+					if (utils && typeof utils.styleIdFromStyle === "function") {
+						return utils.styleIdFromStyle(styleValue);
+					}
 					return "original-style-1";
 				}
 
@@ -753,7 +936,7 @@
 					var k = "alt_" + index;
 					var switchId = "lower-thirds-switch" + index;
 
-					d.componentType = index === 1 ? "single-person" : "two-person";
+					d.componentType = $("#" + p + "-component-type").val() || (index === 1 ? "single-person" : "two-person");
 					$("#" + p + "-component-type").val(d.componentType);
 					d.style = $("#" + p + "-style").val() || default_style;
 					d.size = $("#" + p + "-size").val() || default_size;
@@ -778,7 +961,7 @@
 					d.styleColor4 = colorToCSS($("#" + p + "-style-color-4:text").val(), "#222222");
 					d.logoImage = $("#" + p + "-logo-preview").attr("src") || $("#" + p + "-logo-default").attr("src");
 					d.rightLogoImage = $("#" + p + "-right-logo-preview").attr("src") || $("#" + p + "-logo-default").attr("src");
-					d.align = index === 2 ? "left" : ($("input[name='" + p + "-align']:checked").val() || "left");
+					d.align = d.componentType === "two-person" ? "left" : ($("input[name='" + p + "-align']:checked").val() || "left");
 					d.animationTime = $("#" + p + "-animation-time").val() || 4;
 					d.lockActive = $("#" + p + "-lock-active").is(":checked");
 					d.oneshot = $("#" + p + "-oneshot").is(":checked");
@@ -809,92 +992,99 @@
 					var hasRight = d.rightName.length > 0 && d.rightInfo.length > 0;
 					d.visible = d.switchState === "true" && (hasLeft || (d.componentType === "two-person" && hasRight));
 
-					var styleSettings = {};
-					styleSettings.global_animation_time = $("#global-animation-time").val() || 4;
-					styleSettings.global_active_time = global_active_time;
-					styleSettings.global_inactive_time = global_inactive_time;
-					styleSettings.global_oneshot = global_oneshot;
-					styleSettings[k + "_switch"] = d.switchState;
-					styleSettings[k + "_preview"] = d.preview;
-					styleSettings[k + "_style"] = d.style;
-					styleSettings[k + "_component_type"] = d.componentType;
-					styleSettings[k + "_name"] = d.name;
-					styleSettings[k + "_info"] = d.info;
-					styleSettings[k + "_right_name"] = d.rightName;
-					styleSettings[k + "_right_info"] = d.rightInfo;
-					styleSettings[k + "_right_logo_image"] = d.rightLogoImage;
-					styleSettings[k + "_name_size"] = d.nameSize;
-					styleSettings[k + "_info_size"] = d.infoSize;
-					styleSettings[k + "_name_transform"] = d.nameTransform;
-					styleSettings[k + "_info_transform"] = d.infoTransform;
-					styleSettings[k + "_name_weight"] = d.nameWeight;
-					styleSettings[k + "_info_weight"] = d.infoWeight;
-					styleSettings[k + "_right_name_transform"] = d.rightNameTransform;
-					styleSettings[k + "_right_info_transform"] = d.rightInfoTransform;
-					styleSettings[k + "_right_name_weight"] = d.rightNameWeight;
-					styleSettings[k + "_right_info_weight"] = d.rightInfoWeight;
-					styleSettings[k + "_name_color"] = d.nameColor;
-					styleSettings[k + "_info_color"] = d.infoColor;
-					styleSettings[k + "_right_name_color"] = d.rightNameColor;
-					styleSettings[k + "_right_info_color"] = d.rightInfoColor;
-					styleSettings[k + "_logo_switch"] = d.logoSwitch;
-					styleSettings[k + "_background_switch"] = d.backgroundSwitch;
-					styleSettings[k + "_shadows"] = d.shadows;
-					styleSettings[k + "_align"] = d.align;
-					styleSettings[k + "_size"] = d.size;
-					styleSettings[k + "_margin_h"] = d.marginH;
-					styleSettings[k + "_margin_v"] = d.marginV;
-					styleSettings[k + "_font"] = d.font;
-					styleSettings[k + "_logo_image"] = d.logoImage;
-					styleSettings[k + "_logo_size"] = d.logoSize;
-					styleSettings[k + "_shadow_amount"] = d.shadowAmount;
-					styleSettings[k + "_corners"] = d.corners;
-					styleSettings[k + "_border_switch"] = d.borderSwitch;
-					styleSettings[k + "_style_color_1"] = d.styleColor1;
-					styleSettings[k + "_style_color_2"] = d.styleColor2;
-					styleSettings[k + "_style_color_3"] = d.styleColor3;
-					styleSettings[k + "_style_color_4"] = d.styleColor4;
-					styleSettings[k + "_line_spacing"] = d.lineSpacing;
-					styleSettings[k + "_border_thickness_amount"] = d.borderThickness;
-					styleSettings[k + "_animation_time"] = d.animationTime;
-					styleSettings[k + "_active_time"] = d.activeTime;
-					styleSettings[k + "_inactive_time"] = d.inactiveTime;
-					styleSettings[k + "_oneshot"] = d.oneshot;
-					styleSettings[k + "_autoload"] = d.autoload;
-					styleSettings[k + "_autotrigger"] = d.autotrigger;
-					styleSettings[k + "_lock_active"] = d.lockActive;
+					var styleSettings = utils && typeof utils.buildSlotStyleSettings === "function"
+						? utils.buildSlotStyleSettings({
+							globalAnimationTime: $("#global-animation-time").val() || 4,
+							globalActiveTime: global_active_time,
+							globalInactiveTime: global_inactive_time,
+							globalOneshot: global_oneshot,
+							key: k,
+							switchState: d.switchState === "true",
+							preview: d.preview === "true",
+							style: d.style,
+							componentType: d.componentType,
+							name: d.name,
+							info: d.info,
+							rightName: d.rightName,
+							rightInfo: d.rightInfo,
+							rightLogoImage: d.rightLogoImage,
+							inverseRatio: d.inverseRatio,
+							nameTransform: d.nameTransform,
+							infoTransform: d.infoTransform,
+							nameWeight: d.nameWeight,
+							infoWeight: d.infoWeight,
+							rightNameTransform: d.rightNameTransform,
+							rightInfoTransform: d.rightInfoTransform,
+							rightNameWeight: d.rightNameWeight,
+							rightInfoWeight: d.rightInfoWeight,
+							nameColor: d.nameColor,
+							infoColor: d.infoColor,
+							rightNameColor: d.rightNameColor,
+							rightInfoColor: d.rightInfoColor,
+							logoSwitch: d.logoSwitch === "true",
+							backgroundSwitch: d.backgroundSwitch === "true",
+							shadows: d.shadows === "true",
+							align: d.align,
+							size: d.size,
+							marginH: d.marginH,
+							marginV: d.marginV,
+							font: d.font,
+							logoImage: d.logoImage,
+							logoSize: d.logoSize,
+							shadowAmount: d.shadowAmount,
+							corners: d.corners,
+							borderSwitch: d.borderSwitch === "true",
+							styleColor1: d.styleColor1,
+							styleColor2: d.styleColor2,
+							styleColor3: d.styleColor3,
+							styleColor4: d.styleColor4,
+							lineSpacing: d.lineSpacing,
+							borderThickness: d.borderThickness,
+							animationTime: d.animationTime,
+							activeTime: d.activeTime,
+							inactiveTime: d.inactiveTime,
+							oneshot: d.oneshot,
+							autoload: d.autoload,
+							autotrigger: d.autotrigger,
+							lockActive: d.lockActive
+						})
+						: {};
 
-					return {
-						slotId: "slot-" + index,
-						patch: {
-							componentId: d.componentType,
-							styleId: styleIdFromStyle(d.style),
-							settings: {
-								name: d.name,
-								info: d.info,
-								logo: d.logoSwitch === "true" ? d.logoImage : "",
-								leftName: d.name,
-								leftInfo: d.info,
-								leftLogo: d.logoSwitch === "true" ? d.logoImage : "",
-								rightName: d.componentType === "two-person" ? d.rightName : "",
-								rightInfo: d.componentType === "two-person" ? d.rightInfo : "",
-								rightLogo: (d.componentType === "two-person" && d.logoSwitch === "true") ? d.rightLogoImage : "",
-								rightNameColor: d.componentType === "two-person" ? d.rightNameColor : "",
-								rightInfoColor: d.componentType === "two-person" ? d.rightInfoColor : "",
-								rightNameTransform: d.componentType === "two-person" ? d.rightNameTransform : "",
-								rightInfoTransform: d.componentType === "two-person" ? d.rightInfoTransform : "",
-								rightNameWeight: d.componentType === "two-person" ? d.rightNameWeight : "",
-								rightInfoWeight: d.componentType === "two-person" ? d.rightInfoWeight : "",
-								visible: d.visible,
-								align: d.align,
-								style: d.style
-							},
+					return utils && typeof utils.buildSlotUpdatePayload === "function"
+						? utils.buildSlotUpdatePayload({
+							slotId: "slot-" + index,
+							componentType: d.componentType,
+							style: d.style,
+							name: d.name,
+							info: d.info,
+							logoSwitch: d.logoSwitch === "true",
+							logoImage: d.logoImage,
+							leftName: d.name,
+							leftInfo: d.info,
+							leftLogo: d.logoImage,
+							rightName: d.componentType === "two-person" ? d.rightName : "",
+							rightInfo: d.componentType === "two-person" ? d.rightInfo : "",
+							rightLogo: d.componentType === "two-person" ? d.rightLogoImage : "",
+							rightNameColor: d.componentType === "two-person" ? d.rightNameColor : "",
+							rightInfoColor: d.componentType === "two-person" ? d.rightInfoColor : "",
+							rightNameTransform: d.componentType === "two-person" ? d.rightNameTransform : "",
+							rightInfoTransform: d.componentType === "two-person" ? d.rightInfoTransform : "",
+							rightNameWeight: d.componentType === "two-person" ? d.rightNameWeight : "",
+							rightInfoWeight: d.componentType === "two-person" ? d.rightInfoWeight : "",
+							visible: d.visible,
+							align: d.align,
 							styleSettings: styleSettings
-						}
-					};
+						})
+						: { slotId: "slot-" + index, patch: { componentId: d.componentType, styleId: styleIdFromStyle(d.style), settings: {}, styleSettings: styleSettings } };
 				}
 
-				var slot1 = readSlot(1);
+				function getTargetSlotIndexes(defaultIndex, componentKey) {
+					var utils = window.ControlPanelModularUtils;
+					if (utils && typeof utils.getTargetSlotIndexes === "function") {
+						return utils.getTargetSlotIndexes(defaultIndex, componentKey);
+					}
+					return [defaultIndex];
+				}
 
 				$('.slot-number').toggleClass("hide", document.getElementById("set-slot-numbers").checked);
 				$('.switch, .drag-handle, .main-title').toggleClass("switch-left", document.getElementById("set-switch-position").checked);
@@ -904,16 +1094,72 @@
 					$('#alt-preview, .preview-btn').addClass("hide");
 				}
 
-				bus.emit("slot/update", slot1);
+				getTargetSlotIndexes(1, "single-person").forEach(function (index) {
+					if (!document.getElementById("alt_" + index)) {
+						return;
+					}
+					bus.emit("slot/update", readSlot(index));
+				});
 			}
 
 			// ── Refresh ───────────────────────────────────────────────────
 			function refreshData() {
 				checkLogos();
-				checkSlots("#alt-1-memory-slots", "#alt-1-name", "#alt-1-info", "#alt-1-logo-preview", "#alt-1-right-name", "#alt-1-right-info", "#alt-1-right-logo-preview");
+				if (!isControllerManagedSlot(1)) {
+					checkSlots("#alt-1-memory-slots", "#alt-1-name", "#alt-1-info", "#alt-1-logo-preview", "#alt-1-right-name", "#alt-1-right-info", "#alt-1-right-logo-preview");
+				}
+				updateMemorySlotTooltips();
 				getAppearance();
 				checkSwitches();
 				function_send();
+			}
+
+			function updateMemorySlotTooltips() {
+				var tooltipsToggle = document.getElementById("set-tooltips");
+				var enabled = !!(tooltipsToggle && tooltipsToggle.checked);
+				function escapeHtml(value) {
+					return String(value || "")
+						.replace(/&/g, "&amp;")
+						.replace(/</g, "&lt;")
+						.replace(/>/g, "&gt;")
+						.replace(/\"/g, "&quot;")
+						.replace(/'/g, "&#39;");
+				}
+				$("#alt-1-memory-slots li").each(function () {
+					var leftName = $(this).children('.stored-name').text().trim();
+					var leftInfo = $(this).children('.stored-info').text().trim();
+					var isStored = $(this).hasClass("stored") || !!(leftName || leftInfo);
+					var tooltipEl = $(this).children(".tooltiptext");
+
+					if (!enabled || !isStored) {
+						tooltipEl.remove();
+						$(this).removeAttr("title");
+						return;
+					}
+
+					tooltipEl.remove();
+					$(this).prepend(
+						'<span class="tooltiptext">'
+						+ escapeHtml(leftName)
+						+ '<br>'
+						+ escapeHtml(leftInfo)
+						+ '<hr><p>Click and hold to delete.</p></span>'
+					);
+					$(this).removeAttr("title");
+				});
+			}
+
+			function bindTooltipRefreshTriggers() {
+				if (window.__ltTooltipRefreshBindSP) {
+					return;
+				}
+				window.__ltTooltipRefreshBindSP = true;
+				$(document).on("mouseup.ltTooltipSP keyup.ltTooltipSP", "#alt-1-memory-slots li", function () {
+					setTimeout(updateMemorySlotTooltips, 0);
+				});
+				$(document).on("mousedown.ltTooltipSP", "#alt-1-memory-slots li", function () {
+					setTimeout(updateMemorySlotTooltips, 650);
+				});
 			}
 
 			// ── Tooltips ──────────────────────────────────────────────────
@@ -981,14 +1227,14 @@
 			function loadData() {
 				$('.storable').each(function () {
 					var id = $(this).attr('id');
-					var val = localStorage.getItem(id);
+					var val = storageReadByControlId(id);
 					var def = $(this).attr('value');
 					if (val) { $(this).val(val); } else if (def) { $(this).val(def); }
 					if (this.jscolor) { this.jscolor.fromString(this.value); }
 				});
 				$('.logo-storable').each(function () {
 					var id = $(this).attr('id');
-					var val = localStorage.getItem(id);
+					var val = storageReadByControlId(id);
 					if (val && val !== "undefined" && val !== "") {
 						$(this).attr('src', val);
 					} else if (id === "alt-1-logo-preview" || id === "alt-1-logo-default" || id === "alt-1-right-logo-preview") {
@@ -999,58 +1245,77 @@
 				});
 				$('.slot-storable').each(function () {
 					var id = $(this).attr('id');
-					var val = localStorage.getItem(id);
+					var val = storageReadByControlId(id);
 					if (val) { $(this).text(val); }
 				});
 				$('.checkbox-storable, .radio-storable').each(function () {
 					var id = $(this).attr('id');
-					var val = localStorage.getItem(id);
+					var val = storageReadByControlId(id);
 					if (val) { $(this).prop('checked', val === 'true'); }
 				});
 				$('.title-storable').each(function () {
 					var id = $(this).attr('id');
-					var val = localStorage.getItem(id);
+					var val = storageReadByControlId(id);
 					if (val) { $(this).text(val); }
 				});
 			}
 
 			function saveData() {
-				if (localStorage.length === 0) { okResetPopup(); }
+				var __saveDataParams = new URLSearchParams(window.location.search || '');
+				var __isAutomation = __saveDataParams.get('automation') === '1' || __saveDataParams.get('noPreview') === '1';
+				if (localStorage.length === 0 && !__isAutomation) { okResetPopup(); }
+				function shouldSkipLegacyRefresh(element) {
+					return isControllerManagedElement(element);
+				}
 				$('.storable').change(function () {
-					refreshData();
-					localStorage.setItem($(this).attr('id'), $(this).val());
+					if (!shouldSkipLegacyRefresh(this)) {
+						refreshData();
+					}
+					storageWriteByControlId($(this).attr('id'), $(this).val());
 				});
 				$(':input[type=text], :input[type=number]').on('input', function () {
-					refreshData();
-					localStorage.setItem($(this).attr('id'), $(this).val());
+					if (!shouldSkipLegacyRefresh(this)) {
+						refreshData();
+					}
+					storageWriteByControlId($(this).attr('id'), $(this).val());
 				});
 				$('.logo-storable').change(function () {
-					refreshData();
-					localStorage.setItem($(this).attr('id'), $(this).attr('src'));
+					if (!shouldSkipLegacyRefresh(this)) {
+						refreshData();
+					}
+					storageWriteByControlId($(this).attr('id'), $(this).attr('src'));
 				});
 				$('.slot-storable, .title-storable').change(function () {
-					refreshData();
-					localStorage.setItem($(this).attr('id'), $(this).text());
+					if (!shouldSkipLegacyRefresh(this)) {
+						refreshData();
+					}
+					storageWriteByControlId($(this).attr('id'), $(this).text());
 				});
 				$('.checkbox-storable').change(function () {
 					if ($(this).hasClass('twin-checkbox')) {
 						var twin = $(this).parents('.grid-row').find('.twin-checkbox').not(this);
 						twin.prop('checked', $(this).is(':checked'));
-						localStorage.setItem(twin.attr('id'), twin.is(':checked'));
+						storageWriteByControlId(twin.attr('id'), twin.is(':checked'));
 					}
-					localStorage.setItem($(this).attr('id'), $(this).is(':checked'));
-					refreshData();
+					storageWriteByControlId($(this).attr('id'), $(this).is(':checked'));
+					if (!shouldSkipLegacyRefresh(this)) {
+						refreshData();
+					}
 				});
 				$('.radio-storable').change(function () {
-					refreshData();
+					if (!shouldSkipLegacyRefresh(this)) {
+						refreshData();
+					}
 					var rn = $(this).attr('name');
 					$(':input[name=' + rn + ']').each(function () {
-						localStorage.setItem($(this).attr('id'), $(this).is(':checked'));
+						storageWriteByControlId($(this).attr('id'), $(this).is(':checked'));
 					});
 				});
 				$('.font-storable, .select-settings-storable').change(function () {
-					refreshData();
-					localStorage.setItem($(this).attr('id'), this.value);
+					if (!shouldSkipLegacyRefresh(this)) {
+						refreshData();
+					}
+					storageWriteByControlId($(this).attr('id'), this.value);
 				});
 				$(':button').on('click', function () {
 					$(this).parent().find('input').change();
@@ -1066,6 +1331,9 @@
 			});
 
 			$("#alt-1-clean-inputs").click(function () {
+			if (isControllerManagedElement(this)) {
+					return;
+				}
 				$("#alt-1-name:text").val("").change();
 				$("#alt-1-info:text").val("").change();
 				$("#alt-1-logo-preview").attr("src", $("#alt-1-logo-default").attr("src")).change();
@@ -1075,6 +1343,9 @@
 			});
 
 			$("#alt-2-clean-inputs").click(function () {
+			if (isControllerManagedElement(this)) {
+					return;
+				}
 				$("#alt-2-name:text").val("").change();
 				$("#alt-2-info:text").val("").change();
 				$("#alt-2-right-name:text").val("").change();
@@ -1086,6 +1357,9 @@
 			// ── Rename titles ─────────────────────────────────────────────
 			var oriVal;
 			$(".renameable").on('dblclick', function () {
+			if (isControllerManagedElement(this)) {
+					return;
+				}
 				var titleDiv = $(this);
 				oriVal = titleDiv.text() || oriVal;
 				titleDiv.text("");
@@ -1096,16 +1370,46 @@
 			$(".renameable").on('focusout', '> input', function () { $(this).remove(); });
 
 			// ── Init ──────────────────────────────────────────────────────
-			settingsTooltips();
-			loadDefaultValues();
-			loadData();
-			enforceFixedLtTypes();
-			memorySlotsSystem("#alt-1-memory-slots", "#alt-1-name", "#alt-1-info", "#alt-1-logo-preview", "#alt-1-right-name", "#alt-1-right-info", "#alt-1-right-logo-preview");
-			updateCustomFontList();
-			refreshData();
-			checkSwitches();
-			saveData();
-			syncLtTypeUI();
+			if (window.ControlPanelRuntimeV4 && typeof window.ControlPanelRuntimeV4.initializeComponent === "function") {
+				window.ControlPanelRuntimeV4.initializeComponent({
+					slotIndex: 1,
+					settingsTooltips: settingsTooltips,
+					loadDefaultValues: loadDefaultValues,
+					loadData: loadData,
+					enforceFixedLtTypes: enforceFixedLtTypes,
+					refreshMemorySlots: function () {
+						// Re-run slot visual checks after loadData has populated slot text.
+						var slotContainer = document.getElementById('alt_1');
+						if (slotContainer && typeof slotContainer.__refreshMemorySlots === 'function') {
+							slotContainer.__refreshMemorySlots();
+						}
+					},
+					setupMemorySlots: function () {
+						memorySlotsSystem("#alt-1-memory-slots", "#alt-1-name", "#alt-1-info", "#alt-1-logo-preview", "#alt-1-right-name", "#alt-1-right-info", "#alt-1-right-logo-preview");
+					},
+					bindTooltipRefreshTriggers: bindTooltipRefreshTriggers,
+					updateCustomFontList: updateCustomFontList,
+					refreshData: refreshData,
+					checkSwitches: checkSwitches,
+					saveData: saveData,
+					syncLtTypeUI: syncLtTypeUI
+				});
+			} else {
+				// Fallback if v4 runtime not available (legacy compatibility)
+				settingsTooltips();
+				loadDefaultValues();
+				loadData();
+				enforceFixedLtTypes();
+				if (!isControllerManagedSlot(1)) {
+					memorySlotsSystem("#alt-1-memory-slots", "#alt-1-name", "#alt-1-info", "#alt-1-logo-preview", "#alt-1-right-name", "#alt-1-right-info", "#alt-1-right-logo-preview");
+				}
+				bindTooltipRefreshTriggers();
+				updateCustomFontList();
+				refreshData();
+				checkSwitches();
+				saveData();
+				syncLtTypeUI();
+			}
 
 			bus.on("slot/status", function (payload) {
 				if (!payload || !payload.slotId) {
@@ -1117,30 +1421,28 @@
 				}
 				var index = Number(match[1]);
 				var previous = slotStatusState[index] || {};
+				var isControllerManaged = isControllerManagedSlot(index);
 				slotStatusState[index] = payload;
-				if (index === 1) {
-					alt_1_active_time_monitor = payload.activeCounter;
-					alt_1_inactive_time_monitor = payload.inactiveCounter;
-				} else if (index === 2) {
-					alt_2_active_time_monitor = payload.activeCounter;
-					alt_2_inactive_time_monitor = payload.inactiveCounter;
+				if (!isControllerManaged) {
+					updateTimeMonitors(index, payload.activeCounter, payload.inactiveCounter);
 				}
-				updateTimeMonitors(index, payload.activeCounter, payload.inactiveCounter);
-				if (!previous.activeIsOn && payload.activeIsOn) {
-					if (index === 1) {
-						alt_1_jumpnext = true;
-					} else if (index === 2) {
-						alt_2_jumpnext = true;
-					}
+				if (!isControllerManaged && !previous.activeIsOn && payload.activeIsOn) {
+					getSlotRuntime(index).jumpnext = true;
 				}
-				if (!previous.inactiveIsOn && payload.inactiveIsOn) {
-					if (index === 1 && alt_1_autoload && alt_1_jumpnext) {
-						alt_1_jumpnext = false;
-						jumpNextSlot("#alt-1-memory-slots", "#alt-1-name", "#alt-1-info", "#alt-1-logo-preview", alt_1_waiting_time || 0, "#alt-1-right-name", "#alt-1-right-info", "#alt-1-right-logo-preview");
-					}
-					if (index === 2 && alt_2_autoload && alt_2_jumpnext) {
-						alt_2_jumpnext = false;
-						jumpNextSlot("#alt-2-memory-slots", "#alt-2-name", "#alt-2-info", "#alt-2-logo-preview", alt_2_waiting_time || 0, "#alt-2-right-name", "#alt-2-right-info", "#alt-2-right-logo-preview");
+				if (!isControllerManaged && !previous.inactiveIsOn && payload.inactiveIsOn) {
+					var runtimeState = getSlotRuntime(index);
+					if (runtimeState.autoload && runtimeState.jumpnext) {
+						runtimeState.jumpnext = false;
+						jumpNextSlot(
+							"#alt-" + index + "-memory-slots",
+							"#alt-" + index + "-name",
+							"#alt-" + index + "-info",
+							"#alt-" + index + "-logo-preview",
+							runtimeState.waitingTime || 0,
+							"#alt-" + index + "-right-name",
+							"#alt-" + index + "-right-info",
+							"#alt-" + index + "-right-logo-preview"
+						);
 					}
 				}
 				checkSwitches();

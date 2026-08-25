@@ -1,0 +1,15 @@
+{
+  "name": "animated-lower-third-v2",
+  "private": true,
+  "description": "Animated lower-thirds for OBS browser source",
+  "devDependencies": {
+    "@playwright/test": "^1.59.1"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:report": "playwright show-report"
+  }
+}

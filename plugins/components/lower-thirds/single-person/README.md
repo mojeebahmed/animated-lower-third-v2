@@ -1,24 +1,29 @@
 # Single Person Lower Third Component
 
-This folder contains the Stage B modularized LT1 component assets.
+Single-person lower third plugin implementation.
 
 ## Structure
 
 - `component/render.global.js`: Runtime render plugin registration for `single-person`
 - `component/render.css`: Component-specific CSS
-- `component/component.manifest.json`: Metadata for future plugin-registry migration
-- `control-panel/control-panel-modular.global.js`: Control panel runtime logic extracted from `lower thirds/control-panel-modular.html`
+- `control-panel/panel.global.js`: Control panel panel metadata and HTML template
+- `control-panel/control-panel-modular.global.js`: Slot control logic for panel behavior
+- `control-panel/style-control_panel.css`: Control panel styles used by this component
+- `control-panel/cp-icons.css`: Icon styles used by this component
 
-## Compatibility Notes
+## Runtime Behavior
 
-- Active modular pages now load LT1 renderer from this folder.
-- Active modular control panel loads LT1 control-panel module from `control-panel/` directly (no shared LT runtime).
-- LT1 panel HTML is injected at runtime via `plugins/components/lower-thirds/single-person/control-panel/panel.global.js` (Stage D).
-- All legacy `plugins/lower-thirds/single-person/` paths have been removed (Stage E complete).
-- Shared style plugins are loaded from `plugins/styles/lower-thirds/*`.
+- Registers component ID `single-person` in `window.ModularComponents`.
+- Mounts and updates the lower-third DOM for a single name/info pair.
+- Uses style classes (`style-1`, `style-2`, `style-3`) and alignment classes (`left`, `center`, `right`).
+- Control panel metadata (`baseSlotIndex`, `cssPaths`, `panelScripts`) is declared in `control-panel/panel.global.js`.
 
-## Migration Status
+## Integration
 
-✅ **Stage B complete**: LT1 component and control-panel extracted to this folder  
-✅ **Stage D complete**: LT1 panel HTML extracted to `control-panel/panel.global.js`  
-✅ **Stage E complete**: All legacy shim files in `plugins/lower-thirds/` removed
+- Browser source loads `component/render.global.js` through the plugin manifest.
+- Control panel injects panel HTML from `control-panel/panel.global.js` and then loads the component panel script.
+
+## Maintenance Notes
+
+- Keep IDs and class names stable in panel HTML so persisted settings and runtime bindings continue to work.
+- Keep plugin ID `single-person` unchanged unless all references are updated.

@@ -1,0 +1,104 @@
+/**
+ * Modular Control Panel — Supplemental Styles
+ *
+ * This file contains ONLY rules that are not present in style-control_panel.css.
+ * All base layout, typography, and component styles come from style-control_panel.css.
+ * Do NOT duplicate rules from that file here.
+ */
+
+/* ── Global settings tab strip (modular-only class/IDs) ────────────────── */
+
+.global-tablinks {
+  cursor: pointer;
+  height: 26px;
+  padding: 0px !important;
+  margin: 0px !important;
+  border-radius: 3px 3px 0 0;
+  font: unset;
+  color: var(--main-color);
+  background: var(--obs-tab-background);
+  border: 1px solid var(--obs-tab-border);
+  border-bottom: none;
+}
+
+.global-tablinks:not(:last-child) {
+  margin-right: 2px !important;
+}
+
+.global-tablinks.active {
+  background: var(--obs-tab-active-background);
+  border-color: var(--obs-tab-active-border);
+}
+
+#alt-main-config-content .global-tablinks {
+  width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 1 1 0;
+}
+
+#alt-main-config-content .global-tabcontent {
+  display: none;
+}
+
+#alt-main-config-content #global-tab-appearance {
+  display: block;
+}
+
+#global-more-settings {
+  clear: both;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 0 8px;
+}
+
+#global-more-settings .tab {
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+#global-tab-appearance .default-options > .settings-inputs > label {
+  height: auto;
+  min-height: 23px;
+  line-height: 1.25;
+  display: block;
+  padding: 4px 3px;
+}
+
+#global-tab-appearance .default-options > .settings-inputs > label > input {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+/* ── person-edit-group flex layout (logo + role label must not shrink) ───── */
+
+.person-edit-group .person-role {
+  flex-shrink: 0;
+}
+
+.person-edit-group .logo-container {
+  flex-shrink: 0;
+}
+
+.person-edit-group .textfields-container {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── More/global-more button (modular uses id=global-more-toggle) ───────── */
+
+#global-more-toggle {
+  width: auto !important;
+  float: right !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+/* ── Global "show more" expandable panel ───────────────────────────────── */
+/* This class was previously only in archived CSS files — extracted here.  */
+.global-hide-more {
+  display: none;
+  overflow: hidden;
+}

@@ -37,7 +37,7 @@ function remove(root) {
 }
 ```
 
-- All CSS rules in separate file (e.g., `/common/css/style-source.css`)
+- All CSS rules in a plugin-local file referenced by full plugin path (for example `../plugins/styles/lower-thirds/your-style-name/style.css`)
 - Lightweight JavaScript
 - Best for reusing existing CSS
 
@@ -103,7 +103,7 @@ plugins/styles/lower-thirds/
         supportsPerLineTextAnimation: true,        // Can animate per line
         supportsInOutReverse: true                 // Animation reversal
       },
-      cssPath: "../common/css/style-source.css"   // Path to CSS rules
+      cssPath: "../plugins/styles/lower-thirds/your-style-name/style.css"   // Path to this plugin's CSS rules
     },
     apply: apply,
     update: update,
@@ -328,16 +328,11 @@ To customize this style, adjust CSS variables or modify animations in style.css
 
 ## Step 6: Register in Control Panel
 
-**File**: `lower thirds/control-panel-modular.html`
+Add your style ID to `plugins/plugins.manifest.js` under `styles`.
 
-Add script reference:
+The browser source loads style scripts dynamically from the manifest. The control panel style selector discovers registered style IDs from runtime state.
 
-```html
-<script src="../plugins/styles/lower-thirds/your-style-name/style.global.js"></script>
-<link rel="stylesheet" href="../plugins/styles/lower-thirds/your-style-name/style.css">
-```
-
-Control panel automatically discovers and lists your style.
+No direct edits to `lower thirds/control-panel-modular.html` or `lower thirds/browser-source-modular.html` are required for standard style plugin loading.
 
 ## Step 7: Test
 

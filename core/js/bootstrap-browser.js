@@ -1,10 +1,16 @@
 (function () {
+  function startBootstrap() {
   var runtime = window.ModularRuntime;
   var registry = runtime.createPluginRegistry();
   var bus = runtime.createEventBus("obs-lower-thirds-modular");
 
-  var initialState = {
-    slots: [
+  function buildDefaultSlots() {
+    // Slot list can be overridden via window.ModularSlotConfig.slots.
+    // Keeping a fallback preserves current two-slot behavior.
+    var configured = window.ModularSlotConfig && Array.isArray(window.ModularSlotConfig.slots)
+      ? window.ModularSlotConfig.slots
+      : null;
+    var fallback = [
       {
         id: "slot-1",
         componentId: "single-person",
@@ -29,17 +35,76 @@
         },
         styleSettings: {}
       }
-    ]
+    ];
+
+    return (configured && configured.length ? configured : fallback).map(function (slot, index) {
+      return {
+        id: slot.id || ("slot-" + (index + 1)),
+        componentId: slot.componentId || "single-person",
+        styleId: slot.styleId || "original-style-1",
+        settings: slot.settings || {},
+        styleSettings: slot.styleSettings || {}
+      };
+    });
+  }
+
+  var initialState = {
+    slots: buildDefaultSlots()
   };
 
   var store = runtime.createStateStore(initialState);
   var root = document.getElementById("slots-root");
   var host = runtime.createRendererHost(root, registry);
 
-  var slotRuntime = {
-    "slot-1": createSlotRuntime("slot-1", 1),
-    "slot-2": createSlotRuntime("slot-2", 2)
-  };
+  var slotRuntime = {};
+
+  function disposeSlotRuntime(rt) {
+    if (!rt) {
+      return;
+    }
+    clearTimeout(rt.activeTimeout);
+    clearTimeout(rt.inactiveTimeout);
+    clearTimeout(rt.hideTimeout);
+  }
+
+  function reconcileSlotRuntime(state) {
+    var nextSlots = state && Array.isArray(state.slots) ? state.slots : [];
+    var nextIds = {};
+
+    nextSlots.forEach(function (slot, index) {
+      nextIds[slot.id] = true;
+      if (!slotRuntime[slot.id]) {
+        slotRuntime[slot.id] = createSlotRuntime(slot.id, index + 1);
+      }
+    });
+
+    Object.keys(slotRuntime).forEach(function (slotId) {
+      if (!nextIds[slotId]) {
+        disposeSlotRuntime(slotRuntime[slotId]);
+        delete slotRuntime[slotId];
+      }
+    });
+  }
+
+  function ensureSlotRuntime(slotId) {
+    var state;
+    var index;
+
+    if (slotRuntime[slotId]) {
+      return slotRuntime[slotId];
+    }
+
+    state = store.getState();
+    index = state.slots.findIndex(function (slot) {
+      return slot.id === slotId;
+    });
+
+    slotRuntime[slotId] = createSlotRuntime(slotId, index >= 0 ? index + 1 : (Object.keys(slotRuntime).length + 1));
+    applyStyleVariablesForSlot({}, slotId);
+    return slotRuntime[slotId];
+  }
+
+  reconcileSlotRuntime(store.getState());
 
   function createSlotRuntime(slotId, index) {
     return {
@@ -58,24 +123,63 @@
     };
   }
 
+  var helpers = window.BrowserBootstrapHelpers || {};
+
   function getUrlParameter(sParam) {
-    var sPageURL = window.location.search.substring(1);
-    var sURLVariables = sPageURL.split("&");
-    var sParameterName;
-    var i;
-    for (i = 0; i < sURLVariables.length; i++) {
-      sParameterName = sURLVariables[i].split("=");
-      if (sParameterName[0] === sParam) {
-        return sParameterName[1] === undefined ? true : decodeURIComponent(sParameterName[1]);
-      }
+    if (typeof helpers.getUrlParameter === "function") {
+      return helpers.getUrlParameter(sParam);
     }
     return undefined;
+  }
+
+  function getSetting(styleSettings, keyPrefix, suffix, fallback) {
+    if (typeof helpers.getSetting === "function") {
+      return helpers.getSetting(styleSettings, keyPrefix, suffix, fallback);
+    }
+    var key = keyPrefix + "_" + suffix;
+    if (styleSettings && styleSettings[key] !== undefined) {
+      return styleSettings[key];
+    }
+    return fallback;
+  }
+
+  function getAnimationDurationMs(styleSettings, keyPrefix) {
+    if (typeof helpers.getAnimationDurationMs === "function") {
+      return helpers.getAnimationDurationMs(styleSettings, keyPrefix);
+    }
+    var value = getSetting(styleSettings, keyPrefix, "animation_time", 4);
+    var seconds = Number(value);
+    if (!isFinite(seconds) || seconds <= 0) {
+      seconds = 4;
+    }
+    return seconds * 1000;
+  }
+
+  function getStyleId(styleValue) {
+    if (typeof helpers.getStyleId === "function") {
+      return helpers.getStyleId(styleValue);
+    }
+    if (String(styleValue) === "2") {
+      return "original-style-2";
+    }
+    if (String(styleValue) === "3") {
+      return "original-style-3";
+    }
+    return "original-style-1";
+  }
+
+  function setCssVar(name, value) {
+    if (typeof helpers.setCssVar === "function") {
+      helpers.setCssVar(name, value);
+      return;
+    }
+    document.documentElement.style.setProperty(name, value);
   }
 
   var mode = getUrlParameter("mode");
   if (mode === "preview") {
     document.body.classList.add("preview");
-  }
+    }
 
   function getSlotElement(slotId) {
     var slotContainer = root.querySelector('[data-slot-id="' + slotId + '"]');
@@ -93,25 +197,8 @@
     return null;
   }
 
-  function getSetting(styleSettings, keyPrefix, suffix, fallback) {
-    var key = keyPrefix + "_" + suffix;
-    if (styleSettings && styleSettings[key] !== undefined) {
-      return styleSettings[key];
-    }
-    return fallback;
-  }
-
-  function getAnimationDurationMs(styleSettings, keyPrefix) {
-    var value = getSetting(styleSettings, keyPrefix, "animation_time", 4);
-    var seconds = Number(value);
-    if (!isFinite(seconds) || seconds <= 0) {
-      seconds = 4;
-    }
-    return seconds * 1000;
-  }
-
   function emitSlotStatus(slotId) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     if (!rt) {
       return;
     }
@@ -127,7 +214,7 @@
   }
 
   function animationIn(slotId) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     var el = getSlotElement(slotId);
     if (!rt || !el) {
       return;
@@ -142,7 +229,7 @@
   }
 
   function animationOut(slotId, hideAfterOut) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     var slotConfig = getSlotConfig(slotId);
     var styleSettings = slotConfig ? slotConfig.styleSettings || {} : {};
     var el = getSlotElement(slotId);
@@ -169,7 +256,7 @@
   }
 
   function activeCount(slotId, activeTime) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     if (!rt) {
       return;
     }
@@ -187,7 +274,7 @@
   }
 
   function inactiveCount(slotId, inactiveTime, oneshot) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     if (!rt) {
       return;
     }
@@ -208,7 +295,7 @@
   }
 
   function startActiveCount(slotId) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     var slotConfig = getSlotConfig(slotId);
     var styleSettings = slotConfig ? slotConfig.styleSettings || {} : {};
     var activeTime;
@@ -232,7 +319,7 @@
   }
 
   function startInactiveCount(slotId) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     var slotConfig = getSlotConfig(slotId);
     var styleSettings = slotConfig ? slotConfig.styleSettings || {} : {};
     var inactiveTime;
@@ -255,7 +342,7 @@
   }
 
   function stopTimeCount(slotId, hideAfterOut) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     if (!rt) {
       return;
     }
@@ -270,14 +357,16 @@
     emitSlotStatus(slotId);
   }
 
-  function setCssVar(name, value) {
-    document.documentElement.style.setProperty(name, value);
+  // Returns the slot frame element (the [data-slot-id] container).
+  function getSlotFrame(slotId) {
+    return root.querySelector('[data-slot-id="' + slotId + '"]');
   }
 
   function applyStyleVariablesForSlot(styleSettings, slotId) {
-    var rt = slotRuntime[slotId];
+    var rt = ensureSlotRuntime(slotId);
     var keyPrefix;
     var cssPrefix;
+    var slotFrame;
     var shadowAmount;
     var borderThickness;
     var bgOn;
@@ -289,83 +378,89 @@
 
     keyPrefix = rt.keyPrefix;
     cssPrefix = rt.cssPrefix;
+    slotFrame = getSlotFrame(slotId);
 
     function v(suffix, fallback) {
       return getSetting(styleSettings, keyPrefix, suffix, fallback);
     }
 
-    setCssVar(cssPrefix + "animation-time", v("animation_time", 4) + "s");
-    setCssVar(cssPrefix + "size", v("size", 24) + "px");
-    setCssVar(cssPrefix + "margin-h", v("margin_h", 4) + "rem");
-    setCssVar(cssPrefix + "margin-v", v("margin_v", 4) + "rem");
-    setCssVar(cssPrefix + "line-spacing", (Number(v("line_spacing", 0)) * 0.1) + "em");
-    setCssVar(cssPrefix + "name-size", v("name_size", 1.9) + "em");
-    setCssVar(cssPrefix + "info-size", v("info_size", 1.1) + "em");
-    setCssVar(cssPrefix + "name-transform", v("name_transform", "uppercase"));
-    setCssVar(cssPrefix + "info-transform", v("info_transform", "normal"));
-    setCssVar(cssPrefix + "name-weight", v("name_weight", "bold"));
-    setCssVar(cssPrefix + "info-weight", v("info_weight", "lighter"));
-    setCssVar(cssPrefix + "name-color", v("name_color", "#F2F2F2"));
-    setCssVar(cssPrefix + "info-color", v("info_color", "#8A8A8A"));
-    setCssVar(cssPrefix + "style-color-1", v("style_color_1", "#D54141"));
-    setCssVar(cssPrefix + "style-color-2", v("style_color_2", "#222222"));
-    setCssVar(cssPrefix + "style-color-3", v("style_color_3", "#D54141"));
-    setCssVar(cssPrefix + "style-color-4", v("style_color_4", "#222222"));
-    setCssVar(cssPrefix + "font", v("font", "'Open Sans', sans-serif"));
-    setCssVar(cssPrefix + "logo-size", v("logo_size", 3.5) + "em");
-    setCssVar(cssPrefix + "corners", v("corners", 0) + "em");
+    // Write --slot-* on the slot frame element (slot-scoped, generic name used by style CSS).
+    // Also write --alt-N-* on :root for backward compatibility with style plugins not yet updated.
+    function setVar(suffix, value) {
+      if (slotFrame) {
+        slotFrame.style.setProperty("--slot-" + suffix, value);
+      }
+      setCssVar(cssPrefix + suffix, value);
+    }
+
+    setVar("animation-time", v("animation_time", 4) + "s");
+    setVar("size", v("size", 24) + "px");
+    setVar("margin-h", v("margin_h", 4) + "rem");
+    setVar("margin-v", v("margin_v", 4) + "rem");
+    setVar("line-spacing", (Number(v("line_spacing", 0)) * 0.1) + "em");
+    setVar("name-size", v("name_size", 1.9) + "em");
+    setVar("info-size", v("info_size", 1.1) + "em");
+    setVar("name-transform", v("name_transform", "uppercase"));
+    setVar("info-transform", v("info_transform", "normal"));
+    setVar("name-weight", v("name_weight", "bold"));
+    setVar("info-weight", v("info_weight", "lighter"));
+    setVar("name-color", v("name_color", "#F2F2F2"));
+    setVar("info-color", v("info_color", "#8A8A8A"));
+    setVar("style-color-1", v("style_color_1", "#D54141"));
+    setVar("style-color-2", v("style_color_2", "#222222"));
+    setVar("style-color-3", v("style_color_3", "#D54141"));
+    setVar("style-color-4", v("style_color_4", "#222222"));
+    setVar("font", v("font", "'Open Sans', sans-serif"));
+    setVar("logo-size", v("logo_size", 3.5) + "em");
+    setVar("corners", v("corners", 0) + "em");
 
     borderOn = v("border_switch", "false");
     borderThickness = Number(v("border_thickness_amount", 0));
     if (borderOn === false || borderOn === "false") {
       borderThickness = 0;
-      setCssVar(cssPrefix + "style-color-3", "none");
-      setCssVar(cssPrefix + "style-color-4", "none");
+      setVar("style-color-3", "none");
+      setVar("style-color-4", "none");
     }
-    setCssVar(cssPrefix + "border_thickness_amount", (borderThickness * 0.1) + "rem");
+    setVar("border_thickness_amount", (borderThickness * 0.1) + "rem");
 
     shadowAmount = Number(v("shadow_amount", 0.5));
     if (v("shadows", "false") === "true" || v("shadows", false) === true) {
-      setCssVar(cssPrefix + "shadows", "0.1rem 0.1rem 0.2rem rgba(0,0,0," + shadowAmount + ")");
+      setVar("shadows", "0.1rem 0.1rem 0.2rem rgba(0,0,0," + shadowAmount + ")");
       if (v("background_switch", "true") === "true") {
-        setCssVar(cssPrefix + "shadows-graph", "0.1rem 0.1rem 0.2rem rgba(0,0,0," + shadowAmount + ")");
+        setVar("shadows-graph", "0.1rem 0.1rem 0.2rem rgba(0,0,0," + shadowAmount + ")");
       } else {
-        setCssVar(cssPrefix + "shadows-graph", "none");
+        setVar("shadows-graph", "none");
       }
     } else {
-      setCssVar(cssPrefix + "shadows", "none");
-      setCssVar(cssPrefix + "shadows-graph", "none");
+      setVar("shadows", "none");
+      setVar("shadows-graph", "none");
     }
 
     bgOn = v("background_switch", "true");
     if (bgOn === false || bgOn === "false") {
-      setCssVar(cssPrefix + "style-color-1", "none");
-      setCssVar(cssPrefix + "style-color-2", "none");
-      setCssVar(cssPrefix + "background", "0");
+      setVar("style-color-1", "none");
+      setVar("style-color-2", "none");
+      setVar("background", "0");
     } else {
-      setCssVar(cssPrefix + "background", "1");
+      setVar("background", "1");
     }
-  }
-
-  function getStyleId(styleValue) {
-    if (String(styleValue) === "2") {
-      return "original-style-2";
-    }
-    if (String(styleValue) === "3") {
-      return "original-style-3";
-    }
-    return "original-style-1";
   }
 
   store.subscribe(function (state) {
+    reconcileSlotRuntime(state);
     host.render(state);
   });
 
   bus.on("state/replace", function (payload) {
     store.replace(payload);
+    reconcileSlotRuntime(store.getState());
   });
 
-  bus.on("slot/update", function (event) {
+  // Named handler so it can be called from both the BroadcastChannel bus
+  // AND the localStorage relay (which covers cross-context / cross-process
+  // scenarios such as OBS browser sources vs. custom browser docks).
+  var _lastRelayTs = {};
+  function handleSlotUpdate(event) {
     var slotId;
     var rt;
     var patch;
@@ -389,7 +484,7 @@
     }
 
     slotId = event.slotId;
-    rt = slotRuntime[slotId];
+    rt = ensureSlotRuntime(slotId);
     if (!rt) {
       return;
     }
@@ -455,8 +550,15 @@
         if (el) {
           el.classList.remove("hide-anim");
           if (styleChanged) {
+            // Use rAF to guarantee the browser commits the class removal before
+            // re-adding animation-in, reliably restarting the keyframe animation.
             el.classList.remove("animation-out");
-            el.classList.add("animation-in");
+            el.classList.remove("animation-in");
+            (function (target) {
+              requestAnimationFrame(function () {
+                target.classList.add("animation-in");
+              });
+            }(el));
           }
         }
       }
@@ -465,11 +567,82 @@
       stopTimeCount(slotId, true);
     }
     emitSlotStatus(slotId);
+  }
+
+  bus.on("slot/update", function (event) {
+    // Record the current relay timestamp (if any) so the localStorage relay
+    // deduplication can skip if BroadcastChannel already delivered this update.
+    if (event && event.slotId) {
+      try {
+        var relayRaw = localStorage.getItem("lt_su_" + event.slotId);
+        if (relayRaw) {
+          var sep = relayRaw.lastIndexOf("|");
+          if (sep >= 0) {
+            _lastRelayTs[event.slotId] = Number(relayRaw.substring(sep + 1));
+          }
+        }
+      } catch (_) {}
+    }
+    handleSlotUpdate(event);
   });
 
+  // localStorage relay: fallback for when BroadcastChannel cannot reach the
+  // browser source (e.g. different browser contexts, cross-process OBS setup).
+  // The control panel writes `lt_su_<slotId>` to localStorage; `storage` events
+  // fire in all same-origin pages that did NOT make the write.
+  function consumeRelayValue(relayKey, relayValue) {
+    if (!relayKey || relayKey.indexOf("lt_su_") !== 0 || !relayValue) {
+      return;
+    }
+    try {
+      var sep = relayValue.lastIndexOf("|");
+      var ts = sep >= 0 ? Number(relayValue.substring(sep + 1)) : 0;
+      var jsonStr = sep >= 0 ? relayValue.substring(0, sep) : relayValue;
+      var slotKey = relayKey.substring("lt_su_".length);
+
+      // Deduplicate: skip if this exact timestamp was already processed.
+      if (_lastRelayTs[slotKey] === ts) {
+        return;
+      }
+      _lastRelayTs[slotKey] = ts;
+      handleSlotUpdate(JSON.parse(jsonStr));
+    } catch (_) {
+      // Silently ignore malformed relay payloads.
+    }
+  }
+
+  window.addEventListener("storage", function (e) {
+    consumeRelayValue(e && e.key, e && e.newValue);
+  });
+
+  // Some host environments do not reliably deliver `storage` events across
+  // processes. Polling relay keys ensures updates still arrive.
+  setInterval(function () {
+    var slots = (store.getState() && store.getState().slots) || [];
+    var seen = {};
+    var i;
+    var slotId;
+    var relayKey;
+    var relayRaw;
+
+    for (i = 0; i < slots.length; i++) {
+      slotId = slots[i] && slots[i].id;
+      if (!slotId || seen[slotId]) {
+        continue;
+      }
+      seen[slotId] = true;
+      relayKey = "lt_su_" + slotId;
+      relayRaw = localStorage.getItem(relayKey);
+      if (relayRaw) {
+        consumeRelayValue(relayKey, relayRaw);
+      }
+    }
+  }, 200);
+
   // Ensure initial slot style mappings are available before first render animation.
-  applyStyleVariablesForSlot({}, "slot-1");
-  applyStyleVariablesForSlot({}, "slot-2");
+  store.getState().slots.forEach(function (slot) {
+    applyStyleVariablesForSlot({}, slot.id);
+  });
 
   window.modularLowerThird = {
     registry: registry,
@@ -478,4 +651,17 @@
     slotRuntime: slotRuntime,
     getStyleId: getStyleId
   };
+
+  }
+
+  if (window.ModularBrowserAssetsReady && typeof window.ModularBrowserAssetsReady.then === "function") {
+    window.ModularBrowserAssetsReady.then(startBootstrap, function (error) {
+      setTimeout(function () {
+        throw error;
+      }, 0);
+    });
+    return;
+  }
+
+  startBootstrap();
 })();

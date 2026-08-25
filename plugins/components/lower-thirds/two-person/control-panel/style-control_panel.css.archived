@@ -222,27 +222,42 @@ body.browser-source.lower-thirds{
 
 /*********************/
 
-.more {
+.more,
+.more-global {
   cursor: pointer;
   width: 100%;
   height: 18px;
   line-height: 17px;
   text-align: right;
 }
-.more div {
+.more-global {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: inline-block;
+  width: auto;
+  float: right;
+  color: inherit;
+  font: inherit;
+}
+.more div,
+.more-global div {
   float: right;
   margin: 2px 0px 2px 1px;
   transition: transform 0.2s;
   background-color: var(--main-color);
 }
-.more.active div {
+.more.active div,
+.more-global.active div {
   transform: rotate(180deg);
   margin-top: 1px;
 }
-.more:before {
+.more:before,
+.more-global:before {
   content: 'Show more';
 }
-.more.active:before {
+.more.active:before,
+.more-global.active:before {
   content: 'Show less';
 }
 
@@ -250,6 +265,11 @@ body.browser-source.lower-thirds{
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.2s ease-out;
+}
+
+.global-hide-more {
+  display: none;
+  overflow: hidden;
 }
 
 /*********************/
@@ -1587,7 +1607,8 @@ input.locked + .icon-btn {
   border-bottom: 1px solid var(--obs-tabs-separator);
   margin-bottom: 10px;
 }
-.tablinks {
+.tablinks,
+.global-tablinks {
   cursor: pointer;
   height: 26px;
   padding: 0px!important;
@@ -1599,10 +1620,62 @@ input.locked + .icon-btn {
   border: 1px solid var(--obs-tab-border);
   border-bottom: none;
 }
-.tablinks:not(:last-child) {
+.tablinks:not(:last-child),
+.global-tablinks:not(:last-child) {
   margin-right: 2px!important;
 }
-.tablinks.active {
+.tablinks.active,
+.global-tablinks.active {
   background: var(--obs-tab-active-background);
   border-color: var(--obs-tab-active-border);
+}
+
+#global-more-toggle {
+  width: auto !important;
+  display: inline-block !important;
+  float: right !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+#alt-main-config-content .global-tablinks {
+  width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 1 1 0;
+}
+
+#alt-main-config-content .global-tabcontent {
+  display: none;
+}
+
+#alt-main-config-content #global-tab-appearance {
+  display: block;
+}
+
+#global-more-settings {
+  clear: both;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 0 8px;
+}
+
+#global-more-settings .tab {
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+#global-tab-appearance .default-options > .settings-inputs > label {
+  height: auto;
+  min-height: 23px;
+  line-height: 1.25;
+  display: block;
+  padding: 4px 3px;
+}
+
+#global-tab-appearance .default-options > .settings-inputs > label > input {
+  margin-top: 2px;
+  margin-bottom: 2px;
 }

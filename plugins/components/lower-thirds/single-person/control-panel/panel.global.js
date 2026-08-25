@@ -4,6 +4,14 @@
 	// on the markup being hard-coded in control-panel-modular.html.
 	window.ModularPanels = window.ModularPanels || {};
 	window.ModularPanels["single-person"] = {
+		baseSlotIndex: 1,
+		cssPaths: [
+			"../plugins/components/lower-thirds/single-person/control-panel/panel.css",
+			"../plugins/components/lower-thirds/single-person/control-panel/cp-icons.css"
+		],
+		panelScripts: [
+			"../plugins/components/lower-thirds/single-person/control-panel/control-panel-modular.global.js"
+		],
 		html: `<div id="alt-1-config-content">
 					<label class="switch">
 					<input class="checkbox-storable" type="checkbox" id="lower-thirds-switch1">
@@ -254,9 +262,818 @@
 										<div class="icon-btn icon icon-oneshot"></div>
 									</label>
 								</div>
+								</div>
 							</div>
 						</div>
-					</div>
-				</div>`
+				</div>`,
+		controllerFactory: function (context) {
+			var container = context && context.container;
+			var slotIndex = context && context.slotIndex ? context.slotIndex : 1;
+			var updateMoreMaxHeight = typeof window.updateMoreMaxHeight === "function" ? window.updateMoreMaxHeight : null;
+			var listeners = [];
+			var typeSelect;
+			var typeControl;
+			var numberIcon;
+			var titleEl;
+			var styleInput;
+			var logoCheckbox;
+			var logoSizeInput;
+			var alignCenterInput;
+			var alignLeftInput;
+			var slotSwitch;
+			var updateBusState = { bus: null };
+			var slotStatusState = { activeIsOn: false, inactiveIsOn: false };
+			var jumpNextArmed = false;
+			var unsubscribeStatus = null;
+			var modularUtils = window.ControlPanelModularUtils || {};
+
+			function queryBySuffix(suffix) {
+				return container ? container.querySelector('[id$="' + suffix + '"]') : null;
+			}
+
+			function bind(el, eventName, handler) {
+				if (!el || typeof el.addEventListener !== "function") {
+					return;
+				}
+				el.addEventListener(eventName, handler);
+				listeners.push(function () {
+					el.removeEventListener(eventName, handler);
+				});
+			}
+
+			function bindAccordionHandlers(root) {
+				if (typeof modularUtils.bindAccordionHandlers === "function") {
+					modularUtils.bindAccordionHandlers(root, updateMoreMaxHeight);
+					return;
+				}
+				Array.prototype.forEach.call(root.querySelectorAll(".accordion"), function (accordion) {
+					if (accordion.__modularAccordionBound) {
+						return;
+					}
+					accordion.__modularAccordionBound = true;
+					accordion.addEventListener("click", function () {
+						var panel = accordion.nextElementSibling;
+						if (!panel) {
+							return;
+						}
+						accordion.classList.toggle("active");
+						if (panel.style.maxHeight) {
+							panel.style.maxHeight = null;
+							return;
+						}
+						panel.style.maxHeight = panel.scrollHeight + "px";
+						if (updateMoreMaxHeight) {
+							updateMoreMaxHeight();
+						}
+					});
+				});
+			}
+
+			function bindMoreHandlers(root) {
+				if (typeof modularUtils.bindMoreHandlers === "function") {
+					modularUtils.bindMoreHandlers(root, updateMoreMaxHeight);
+					return;
+				}
+				Array.prototype.forEach.call(root.querySelectorAll(".more"), function (moreToggle) {
+					if (moreToggle.__modularMoreBound) {
+						return;
+					}
+					moreToggle.__modularMoreBound = true;
+					moreToggle.addEventListener("click", function () {
+						var hideMore = moreToggle.nextElementSibling;
+						if (hideMore && !hideMore.style.maxHeight) {
+							var activeTab = container ? container.querySelector(".tablinks.active") : null;
+							var defaultTab = container ? container.querySelector('[id$="defaultTab"]') : null;
+							if (!activeTab && defaultTab && typeof defaultTab.click === "function") {
+								defaultTab.click();
+							}
+						}
+						moreToggle.classList.toggle("active");
+						if (!hideMore) {
+							return;
+						}
+						if (hideMore.style.maxHeight) {
+							hideMore.style.maxHeight = null;
+							hideMore.style.display = "";
+							return;
+						}
+						hideMore.style.display = "block";
+						hideMore.style.maxHeight = hideMore.scrollHeight + "px";
+						if (updateMoreMaxHeight) {
+							updateMoreMaxHeight();
+						}
+					});
+				});
+			}
+
+			function syncBorderControlsLocal() {
+				if (typeof modularUtils.syncBorderControls === "function") {
+					modularUtils.syncBorderControls({
+						thickness: queryBySuffix("-border-thickness"),
+						color: queryBySuffix("-border-color"),
+						thicknessAmount: queryBySuffix("-border-thickness-amount"),
+						borderAppearance: queryBySuffix("-style-border-color-appearance")
+					});
+				}
+			}
+
+			function updateCustomTimeIndicatorsLocal() {
+				if (typeof modularUtils.updateCustomTimeIndicators === "function") {
+					modularUtils.updateCustomTimeIndicators({
+						animationTime: queryBySuffix("-animation-time"),
+						activeTime: queryBySuffix("-active-time"),
+						inactiveTime: queryBySuffix("-inactive-time"),
+						lockActive: queryBySuffix("-lock-active"),
+						oneshot: queryBySuffix("-oneshot"),
+						customTimes: queryBySuffix("-custom-times")
+					});
+				}
+			}
+
+			function applyStyleRestrictionsLocal() {
+				var style = styleInput ? String(styleInput.value || "1") : "1";
+				var savedLogo;
+				var borderColorAppearance;
+
+				if (!container) {
+					return;
+				}
+
+				Array.prototype.forEach.call(container.querySelectorAll('[id$="-align-left"], [id$="-align-center"], [id$="-align-right"]'), function (el) {
+					el.disabled = false;
+				});
+
+				if (alignCenterInput) {
+					alignCenterInput.disabled = true;
+					if (alignCenterInput.checked && alignLeftInput) {
+						alignLeftInput.checked = true;
+						$(alignLeftInput).change();
+					}
+				}
+
+				if (style === "2") {
+					if (logoCheckbox) {
+						logoCheckbox.disabled = true;
+						logoCheckbox.checked = false;
+					}
+					if (logoSizeInput) {
+						logoSizeInput.disabled = false;
+					}
+				} else {
+					if (logoCheckbox) {
+						logoCheckbox.disabled = false;
+						savedLogo = typeof modularUtils.storageReadByControlId === "function"
+							? modularUtils.storageReadByControlId(logoCheckbox.id)
+							: localStorage.getItem(logoCheckbox.id);
+						if (savedLogo !== null) {
+							logoCheckbox.checked = savedLogo === "true";
+						}
+					}
+					if (logoSizeInput) {
+						logoSizeInput.disabled = style === "3";
+					}
+				}
+
+				borderColorAppearance = queryBySuffix("-style-border-color-appearance");
+				if (borderColorAppearance && borderColorAppearance.children[2]) {
+					borderColorAppearance.children[2].classList.toggle("disabled", style === "1");
+				}
+			}
+
+			function clearPanelInputs() {
+				if (typeof modularUtils.clearPanelInputs === "function") {
+					modularUtils.clearPanelInputs({
+						nameInput: queryBySuffix("-name"),
+						infoInput: queryBySuffix("-info"),
+						logoPreview: queryBySuffix("-logo-preview"),
+						logoDefault: queryBySuffix("-logo-default"),
+						rightNameInput: queryBySuffix("-right-name"),
+						rightInfoInput: queryBySuffix("-right-info"),
+						rightLogoPreview: queryBySuffix("-right-logo-preview")
+					});
+				}
+			}
+
+			function bindRenameableHandlers() {
+				if (typeof modularUtils.bindRenameableHandlers === "function") {
+					modularUtils.bindRenameableHandlers(container, bind);
+				}
+			}
+
+			function updatePanelVisualStateLocal() {
+				var nameInput = queryBySuffix("-name");
+				var infoInput = queryBySuffix("-info");
+				var hasLeft;
+
+				hasLeft = !!(nameInput && infoInput && nameInput.value && infoInput.value);
+
+				if (typeof modularUtils.updatePanelVisualState === "function" && modularUtils.updatePanelVisualState({
+					configContent: queryBySuffix("-config-content"),
+					masterSwitch: document.getElementById("lower-thirds-masterswitch"),
+					slotSwitch: slotSwitch
+				}, {
+					hasContent: hasLeft,
+					inactiveIsOn: slotStatusState.inactiveIsOn
+				})) {
+					jumpNextArmed = true;
+				}
+			}
+
+			function emitSlotUpdateLocal() {
+				var bus = typeof modularUtils.getCachedEventBus === "function"
+					? modularUtils.getCachedEventBus(updateBusState, (context && context.busName) || "obs-lower-thirds-modular")
+					: null;
+				var prefix = (context && context.slotPrefix) || ("alt-" + slotIndex);
+				var key = "alt_" + slotIndex;
+				var masterSwitch = document.getElementById("lower-thirds-masterswitch");
+				var componentType = "single-person";
+				var style = queryBySuffix("-style") ? queryBySuffix("-style").value || "1" : "1";
+				var size = queryBySuffix("-size") ? queryBySuffix("-size").value || "24" : "24";
+				var marginH = queryBySuffix("-margin-h") ? queryBySuffix("-margin-h").value || "4" : "4";
+				var marginV = queryBySuffix("-margin-v") ? queryBySuffix("-margin-v").value || "4" : "4";
+				var inverseRatio = queryBySuffix("-inverse-ratio") ? queryBySuffix("-inverse-ratio").value || "9" : "9";
+				var lineSpacing = queryBySuffix("-line-spacing") ? queryBySuffix("-line-spacing").value || "0" : "0";
+				var font = queryBySuffix("-font") ? queryBySuffix("-font").value || "'Open Sans', sans-serif" : "'Open Sans', sans-serif";
+				var logoSize = Number(queryBySuffix("-logo-size") ? queryBySuffix("-logo-size").value || 0 : 0) * 0.25 + 3.5;
+				var shadowAmount = Number(queryBySuffix("-shadow-amount") ? queryBySuffix("-shadow-amount").value || 5 : 5) * 0.1;
+				var corners = Number(queryBySuffix("-corners") ? queryBySuffix("-corners").value || 0 : 0) * 0.25;
+				var borderThickness = queryBySuffix("-border-thickness-amount") ? queryBySuffix("-border-thickness-amount").value || "0" : "0";
+				var nameColor = typeof modularUtils.colorToCSS === "function" ? modularUtils.colorToCSS(queryBySuffix("-name-color") ? queryBySuffix("-name-color").value : "", "#F2F2F2") : "#F2F2F2";
+				var infoColor = typeof modularUtils.colorToCSS === "function" ? modularUtils.colorToCSS(queryBySuffix("-info-color") ? queryBySuffix("-info-color").value : "", "#8A8A8A") : "#8A8A8A";
+				var styleColor1 = typeof modularUtils.colorToCSS === "function" ? modularUtils.colorToCSS(queryBySuffix("-style-color-1") ? queryBySuffix("-style-color-1").value : "", "#D54141") : "#D54141";
+				var styleColor2 = typeof modularUtils.colorToCSS === "function" ? modularUtils.colorToCSS(queryBySuffix("-style-color-2") ? queryBySuffix("-style-color-2").value : "", "#222222") : "#222222";
+				var styleColor3 = typeof modularUtils.colorToCSS === "function" ? modularUtils.colorToCSS(queryBySuffix("-style-color-3") ? queryBySuffix("-style-color-3").value : "", "#D54141") : "#D54141";
+				var styleColor4 = typeof modularUtils.colorToCSS === "function" ? modularUtils.colorToCSS(queryBySuffix("-style-color-4") ? queryBySuffix("-style-color-4").value : "", "#222222") : "#222222";
+				var logoPreview = queryBySuffix("-logo-preview");
+				var logoDefault = queryBySuffix("-logo-default");
+				var logoImage = (logoPreview && logoPreview.getAttribute("src")) || (logoDefault && logoDefault.getAttribute("src")) || "";
+				var alignRadio = container ? container.querySelector('input[name="' + prefix + '-align"]:checked') : null;
+				var align = alignRadio ? alignRadio.value || "left" : "left";
+				var globalActiveTime = document.getElementById("global-active-time");
+				var globalInactiveTime = document.getElementById("global-inactive-time");
+				var animationTime = queryBySuffix("-animation-time") ? queryBySuffix("-animation-time").value || "4" : "4";
+				var lockActive = !!(queryBySuffix("-lock-active") && queryBySuffix("-lock-active").checked);
+				var oneshot = !!(queryBySuffix("-oneshot") && queryBySuffix("-oneshot").checked);
+				var autoload = !!(queryBySuffix("-autoload") && queryBySuffix("-autoload").checked);
+				var autotrigger = !!(queryBySuffix("-autotrigger") && queryBySuffix("-autotrigger").checked);
+				var activeTime = lockActive ? "Infinity" : ((queryBySuffix("-active-time") && queryBySuffix("-active-time").value) || (globalActiveTime && globalActiveTime.value) || "25");
+				var inactiveTime = (queryBySuffix("-inactive-time") && queryBySuffix("-inactive-time").value) || (globalInactiveTime && globalInactiveTime.value) || "420";
+				var logoSwitch = !!(queryBySuffix("-logo") && queryBySuffix("-logo").checked);
+				var backgroundSwitch = !!(queryBySuffix("-background") && queryBySuffix("-background").checked);
+				var shadows = !!(queryBySuffix("-shadows") && queryBySuffix("-shadows").checked);
+				var nameTransform = queryBySuffix("-name-transform") && queryBySuffix("-name-transform").checked ? "uppercase" : "normal";
+				var infoTransform = queryBySuffix("-info-transform") && queryBySuffix("-info-transform").checked ? "uppercase" : "normal";
+				var nameWeight = queryBySuffix("-name-weight") && queryBySuffix("-name-weight").checked ? "bold" : "lighter";
+				var infoWeight = queryBySuffix("-info-weight") && queryBySuffix("-info-weight").checked ? "bold" : "lighter";
+				var borderSwitch = !!((queryBySuffix("-border-thickness") && queryBySuffix("-border-thickness").checked) || (queryBySuffix("-border-color") && queryBySuffix("-border-color").checked));
+				var preview = !!(queryBySuffix("-preview") && queryBySuffix("-preview").checked);
+				var name = queryBySuffix("-name") ? queryBySuffix("-name").value || "" : "";
+				var info = queryBySuffix("-info") ? queryBySuffix("-info").value || "" : "";
+				var switchState = !!(masterSwitch && masterSwitch.checked && slotSwitch && slotSwitch.checked);
+				var hasLeft = name.length > 0 && info.length > 0;
+				var visible = switchState && hasLeft;
+				var styleSettings;
+
+				if (!bus || typeof bus.emit !== "function") {
+					return;
+				}
+
+				styleSettings = typeof modularUtils.buildSlotStyleSettings === "function"
+					? modularUtils.buildSlotStyleSettings({
+						globalAnimationTime: (document.getElementById("global-animation-time") && document.getElementById("global-animation-time").value) || "4",
+						globalActiveTime: (globalActiveTime && globalActiveTime.value) || "25",
+						globalInactiveTime: (globalInactiveTime && globalInactiveTime.value) || "420",
+						globalOneshot: !!(document.getElementById("global-oneshot") && document.getElementById("global-oneshot").checked),
+						key: key,
+						switchState: switchState,
+						preview: preview,
+						style: style,
+						componentType: componentType,
+						name: name,
+						info: info,
+						rightName: "",
+						rightInfo: "",
+						rightLogoImage: "",
+						inverseRatio: inverseRatio,
+						nameTransform: nameTransform,
+						infoTransform: infoTransform,
+						nameWeight: nameWeight,
+						infoWeight: infoWeight,
+						rightNameTransform: "normal",
+						rightInfoTransform: "normal",
+						rightNameWeight: "lighter",
+						rightInfoWeight: "lighter",
+						nameColor: nameColor,
+						infoColor: infoColor,
+						rightNameColor: nameColor,
+						rightInfoColor: infoColor,
+						logoSwitch: logoSwitch,
+						backgroundSwitch: backgroundSwitch,
+						shadows: shadows,
+						align: align,
+						size: size,
+						marginH: marginH,
+						marginV: marginV,
+						font: font,
+						logoImage: logoImage,
+						logoSize: logoSize,
+						shadowAmount: shadowAmount,
+						corners: corners,
+						borderSwitch: borderSwitch,
+						styleColor1: styleColor1,
+						styleColor2: styleColor2,
+						styleColor3: styleColor3,
+						styleColor4: styleColor4,
+						lineSpacing: lineSpacing,
+						borderThickness: borderThickness,
+						animationTime: animationTime,
+						activeTime: activeTime,
+						inactiveTime: inactiveTime,
+						oneshot: oneshot,
+						autoload: autoload,
+						autotrigger: autotrigger,
+						lockActive: lockActive
+					})
+					: {};
+
+				var _suPayload = typeof modularUtils.buildSlotUpdatePayload === "function"
+					? modularUtils.buildSlotUpdatePayload({
+						slotId: (context && context.slotId) || ("slot-" + slotIndex),
+						componentType: componentType,
+						style: style,
+						name: name,
+						info: info,
+						logoSwitch: logoSwitch,
+						logoImage: logoImage,
+						leftName: name,
+						leftInfo: info,
+						leftLogo: logoImage,
+						visible: visible,
+						align: align,
+						styleSettings: styleSettings
+					})
+					: {
+						slotId: (context && context.slotId) || ("slot-" + slotIndex),
+						patch: {
+							componentId: componentType,
+							styleId: typeof modularUtils.styleIdFromStyle === "function" ? modularUtils.styleIdFromStyle(style) : "original-style-1",
+							settings: {
+								name: name,
+								info: info,
+								logo: logoSwitch ? logoImage : "",
+								leftName: name,
+								leftInfo: info,
+								leftLogo: logoSwitch ? logoImage : "",
+								rightName: "",
+								rightInfo: "",
+								rightLogo: "",
+								rightNameColor: "",
+								rightInfoColor: "",
+								rightNameTransform: "",
+								rightInfoTransform: "",
+								rightNameWeight: "",
+								rightInfoWeight: "",
+								visible: visible,
+								align: align,
+								style: style
+							},
+							styleSettings: styleSettings
+						}
+					};
+				bus.emit("slot/update", _suPayload);
+				// localStorage relay: fallback for cross-context/cross-process scenarios
+				// (e.g. OBS custom dock + browser source in separate CEF processes).
+				try {
+					var _relayKey = "lt_su_" + ((context && context.slotId) || ("slot-" + slotIndex));
+					localStorage.setItem(_relayKey, JSON.stringify(_suPayload) + "|" + Date.now());
+				} catch (_relayErr) {}
+			}
+
+			function checkSlotsLocal() {
+				var memorySlots = queryBySuffix("-memory-slots");
+				var nameInput = queryBySuffix("-name");
+				var infoInput = queryBySuffix("-info");
+				var rightNameInput = queryBySuffix("-right-name");
+				var rightInfoInput = queryBySuffix("-right-info");
+
+				if (!memorySlots || !nameInput || !infoInput) {
+					return;
+				}
+
+				Array.prototype.forEach.call(memorySlots.querySelectorAll("li"), function (slotEl) {
+					var state = typeof modularUtils.getMemorySlotState === "function"
+						? modularUtils.getMemorySlotState(slotEl)
+						: { slotNumber: 0, name: "", info: "", rightName: "", rightInfo: "", empty: true };
+					var matches = typeof modularUtils.memorySlotMatches === "function" ? modularUtils.memorySlotMatches({
+						name: nameInput.value,
+						info: infoInput.value,
+						rightName: rightNameInput ? rightNameInput.value : "",
+						rightInfo: rightInfoInput ? rightInfoInput.value : "",
+						hasRightFields: !!(rightNameInput && rightInfoInput)
+					}, state) : false;
+
+					slotEl.classList.toggle("stored", !state.empty);
+					slotEl.classList.remove("next-to-load");
+					slotEl.classList.toggle("active-slot", matches);
+				});
+			}
+
+			function bindMemorySlotsLocal() {
+				var memorySlots = queryBySuffix("-memory-slots");
+				var nameInput = queryBySuffix("-name");
+				var infoInput = queryBySuffix("-info");
+				var rightNameInput = queryBySuffix("-right-name");
+				var rightInfoInput = queryBySuffix("-right-info");
+				var slotDeletedLocal = false;
+
+				function persistSlotValues(slotEl) {
+					Array.prototype.forEach.call(slotEl.querySelectorAll(".slot-storable"), function (el) {
+						if (el.id) {
+							if (typeof modularUtils.storageWriteByControlId === "function") {
+								modularUtils.storageWriteByControlId(el.id, el.textContent || "");
+							} else {
+								localStorage.setItem(el.id, el.textContent || "");
+							}
+						}
+					});
+				}
+
+				if (!memorySlots || !nameInput || !infoInput) {
+					return;
+				}
+
+				Array.prototype.forEach.call(memorySlots.querySelectorAll("li"), function (slotEl) {
+					var holdTimer;
+					bind(slotEl, "mousedown", function () {
+						var storedName = slotEl.querySelector(".stored-name");
+						var storedInfo = slotEl.querySelector(".stored-info");
+						var storedLogo = slotEl.querySelector(".stored-logo");
+						var storedRightName = slotEl.querySelector(".stored-right-name");
+						var storedRightInfo = slotEl.querySelector(".stored-right-info");
+						var storedRightLogo = slotEl.querySelector(".stored-right-logo");
+
+						clearTimeout(holdTimer);
+						holdTimer = setTimeout(function () {
+							slotEl.classList.add("delete");
+							if (storedName) { storedName.textContent = ""; }
+							if (storedInfo) { storedInfo.textContent = ""; }
+							if (storedLogo) { storedLogo.textContent = ""; }
+							if (storedRightName) { storedRightName.textContent = ""; }
+							if (storedRightInfo) { storedRightInfo.textContent = ""; }
+							if (storedRightLogo) { storedRightLogo.textContent = ""; }
+							persistSlotValues(slotEl);
+							checkSlotsLocal();
+							slotDeletedLocal = true;
+						}, 600);
+					});
+
+					bind(slotEl, "mouseup", function () {
+						var storedName = slotEl.querySelector(".stored-name");
+						var storedInfo = slotEl.querySelector(".stored-info");
+						var storedRightName = slotEl.querySelector(".stored-right-name");
+						var storedRightInfo = slotEl.querySelector(".stored-right-info");
+
+						clearTimeout(holdTimer);
+						slotEl.classList.remove("delete");
+
+						if (slotDeletedLocal) {
+							slotDeletedLocal = false;
+							return;
+						}
+
+						if (storedName && storedInfo && !storedName.textContent && !storedInfo.textContent) {
+							var nv = nameInput.value;
+							var iv = infoInput.value;
+							var rnv = rightNameInput ? rightNameInput.value : "";
+							var riv = rightInfoInput ? rightInfoInput.value : "";
+
+							if ((nv && iv) || (rnv && riv)) {
+								storedName.textContent = nv;
+								storedInfo.textContent = iv;
+								if (storedRightName) { storedRightName.textContent = rnv; }
+								if (storedRightInfo) { storedRightInfo.textContent = riv; }
+								persistSlotValues(slotEl);
+								checkSlotsLocal();
+							}
+							return;
+						}
+
+						if (storedName) { $(nameInput).val(storedName.textContent || "").change(); }
+						if (storedInfo) { $(infoInput).val(storedInfo.textContent || "").change(); }
+						if (rightNameInput && storedRightName) { $(rightNameInput).val(storedRightName.textContent || "").change(); }
+						if (rightInfoInput && storedRightInfo) { $(rightInfoInput).val(storedRightInfo.textContent || "").change(); }
+						// Belt-and-suspenders: dispatch a native input event so the container's
+						// scheduleEmitSlotUpdate listener fires in all environments.
+						if (nameInput) { nameInput.dispatchEvent(new Event("input", { bubbles: true })); }
+						if (typeof modularUtils.maybeAutotrigger === "function") {
+							modularUtils.maybeAutotrigger(slotSwitch, queryBySuffix("-autotrigger"));
+						}
+						checkSlotsLocal();
+					});
+
+					bind(slotEl, "mouseleave", function () {
+						clearTimeout(holdTimer);
+						slotEl.classList.remove("delete");
+					});
+				});
+
+				bind(nameInput, "input", checkSlotsLocal);
+				bind(infoInput, "input", checkSlotsLocal);
+				if (rightNameInput) { bind(rightNameInput, "input", checkSlotsLocal); }
+				if (rightInfoInput) { bind(rightInfoInput, "input", checkSlotsLocal); }
+				checkSlotsLocal();
+			}
+
+			function loadMemorySlotFromElement(slotEl) {
+				var nameInput = queryBySuffix("-name");
+				var infoInput = queryBySuffix("-info");
+				var rightNameInput = queryBySuffix("-right-name");
+				var rightInfoInput = queryBySuffix("-right-info");
+				var state = typeof modularUtils.getMemorySlotState === "function"
+					? modularUtils.getMemorySlotState(slotEl)
+					: { slotNumber: 0, name: "", info: "", rightName: "", rightInfo: "", empty: true };
+
+				if (nameInput) { $(nameInput).val(state.name || "").change(); }
+				if (infoInput) { $(infoInput).val(state.info || "").change(); }
+				if (rightNameInput) { $(rightNameInput).val(state.rightName || "").change(); }
+				if (rightInfoInput) { $(rightInfoInput).val(state.rightInfo || "").change(); }
+				checkSlotsLocal();
+			}
+
+			function jumpNextSlotLocal() {
+				var memorySlots = queryBySuffix("-memory-slots");
+				var nameInput = queryBySuffix("-name");
+				var infoInput = queryBySuffix("-info");
+				var rightNameInput = queryBySuffix("-right-name");
+				var rightInfoInput = queryBySuffix("-right-info");
+				var toLoad;
+
+				if (!memorySlots || !nameInput || !infoInput) {
+					return;
+				}
+
+				toLoad = typeof modularUtils.findNextMemorySlotNumber === "function"
+					? modularUtils.findNextMemorySlotNumber(memorySlots ? memorySlots.querySelectorAll("li") : [], {
+					name: nameInput.value,
+					info: infoInput.value,
+					rightName: rightNameInput ? rightNameInput.value : "",
+					rightInfo: rightInfoInput ? rightInfoInput.value : "",
+					hasRightFields: !!(rightNameInput && rightInfoInput)
+				})
+					: 0;
+
+				if (toLoad > 0) {
+					var target = memorySlots.querySelector("li:nth-child(" + toLoad + ")");
+					if (target) {
+						loadMemorySlotFromElement(target);
+					}
+				}
+			}
+
+			function bindSlotStatusAutoloadLocal() {
+				var bus = typeof modularUtils.getCachedEventBus === "function"
+					? modularUtils.getCachedEventBus(updateBusState, (context && context.busName) || "obs-lower-thirds-modular")
+					: null;
+
+				if (!bus || typeof bus.on !== "function") {
+					return;
+				}
+
+				unsubscribeStatus = bus.on("slot/status", function (payload) {
+					var autoload;
+					if (!payload || payload.slotId !== ((context && context.slotId) || ("slot-" + slotIndex))) {
+						return;
+					}
+
+					if (!slotStatusState.activeIsOn && payload.activeIsOn) {
+						jumpNextArmed = true;
+					}
+
+					autoload = queryBySuffix("-autoload");
+					if (!slotStatusState.inactiveIsOn && payload.inactiveIsOn && autoload && autoload.checked && jumpNextArmed) {
+						jumpNextArmed = false;
+						jumpNextSlotLocal();
+					}
+
+					slotStatusState = payload;
+					if (typeof modularUtils.updateTimeMonitors === "function") {
+						modularUtils.updateTimeMonitors({
+							activeMonitor: queryBySuffix("-active-time-monitor"),
+							inactiveMonitor: queryBySuffix("-inactive-time-monitor")
+						}, payload);
+					}
+					updatePanelVisualStateLocal();
+				});
+			}
+
+			function initTooltips() {
+					// Alignment buttons
+					var alignLeft = container.querySelector('label[for$="-align-left"]');
+					var alignCenter = container.querySelector('label[for$="-align-center"]');
+					var alignRight = container.querySelector('label[for$="-align-right"]');
+					if (alignLeft) { alignLeft.title = "Left alignment."; }
+					if (alignCenter) { alignCenter.title = "Center alignment."; }
+					if (alignRight) { alignRight.title = "Right alignment."; }
+
+					// Number input groups: input → .number-input → outer div
+					function tipOnGrandparent(suffix, text) {
+						var el = queryBySuffix(suffix);
+						var gp = el && el.parentNode && el.parentNode.parentNode;
+						if (gp) { gp.title = text; }
+					}
+					tipOnGrandparent("-style", "Style: Changes the look of the LT.");
+					tipOnGrandparent("-size", "Size of the LT.");
+					tipOnGrandparent("-inverse-ratio", "Ratio between the size of the texts.");
+					tipOnGrandparent("-line-spacing", "Space between texts.");
+					tipOnGrandparent("-corners", "Round corners.");
+
+					// Margin group (contains both h and v inputs)
+					var marginH = queryBySuffix("-margin-h");
+					var marginGroup = marginH && marginH.closest(".margin-config");
+					if (marginGroup) { marginGroup.title = "Horizontal and vertical margin."; }
+
+					// Font group
+					var fontEl = queryBySuffix("-font");
+					var fontGroup = fontEl && fontEl.closest(".font-config");
+					if (fontGroup) { fontGroup.title = "LT Text font."; }
+
+					// Checkbox labels: input → label.config-btn
+					function tipOnLabel(suffix, text) {
+						var el = queryBySuffix(suffix);
+						var lbl = el && el.parentNode;
+						if (lbl && lbl.tagName === "LABEL") { lbl.title = text; }
+					}
+					tipOnLabel("-logo", "Show/hide the logo image.");
+					tipOnLabel("-shadows", "Show/hide shadows.");
+					tipOnLabel("-background", "Enable/disable fill or background colors.");
+					tipOnLabel("-border-thickness", "Enable/disable borders.");
+					tipOnLabel("-border-color", "Enable/disable borders.");
+					tipOnLabel("-autotrigger", "Autotrigger: Turns on the switch automatically when a slot memory is loaded.");
+					tipOnLabel("-autoload", "Autoload: Loads the next memory slot automatically when the LT goes inactive.");
+					tipOnLabel("-lock-active", "Lock the active state: Always active.");
+					tipOnLabel("-oneshot", "Oneshot: Turns off the LT switch when it goes into inactive state.");
+					tipOnLabel("-preview", "Show/hide the LT in the preview window.");
+
+					// Number input parent (.number-input div)
+					function tipOnParent(suffix, text) {
+						var el = queryBySuffix(suffix);
+						if (el && el.parentNode) { el.parentNode.title = text; }
+					}
+					tipOnParent("-logo-size", "Size of the logo image.");
+					tipOnParent("-shadow-amount", "Shadows opacity.");
+					tipOnParent("-border-thickness-amount", "Border thickness.");
+
+					// Direct element titles
+					var cleanEl = queryBySuffix("-clean-inputs");
+					if (cleanEl) { cleanEl.title = "Clear the text fields and set the logo to default."; }
+					var customTimes = queryBySuffix("-custom-times");
+					if (customTimes) { customTimes.title = "Show/hide custom time settings."; }
+					var animTimeEl = queryBySuffix("-animation-time");
+					if (animTimeEl) { animTimeEl.title = "Length of the in and out animation."; }
+					var activeTimeEl = queryBySuffix("-active-time");
+					if (activeTimeEl) { activeTimeEl.title = "How long the LT is active."; }
+					var inactiveTimeEl = queryBySuffix("-inactive-time");
+					if (inactiveTimeEl) { inactiveTimeEl.title = "How long the LT is inactive."; }
+				}
+
+				if (container) {
+				container.setAttribute("data-controller-mounted", "true");
+				container.setAttribute("data-panel-key", "single-person");
+				container.setAttribute("data-slot-index", String(slotIndex));
+
+				numberIcon = container.querySelector(".alt-number-icon");
+				titleEl = container.querySelector('[id$="-title"]');
+				if (numberIcon) {
+					numberIcon.textContent = String(slotIndex);
+				}
+				if (titleEl && (!titleEl.textContent || /Lower Third/i.test(titleEl.textContent))) {
+					titleEl.textContent = "Lower Third " + slotIndex;
+				}
+
+				typeSelect = container.querySelector('select[id$="-component-type"]');
+				typeControl = container.querySelector('.lt-type-control');
+				if (typeSelect) {
+					typeSelect.value = "single-person";
+					typeSelect.disabled = true;
+				}
+				if (typeControl) {
+					typeControl.classList.add("is-hidden");
+				}
+
+				styleInput = queryBySuffix("-style");
+				logoCheckbox = queryBySuffix("-logo");
+				logoSizeInput = queryBySuffix("-logo-size");
+				alignCenterInput = queryBySuffix("-align-center");
+				alignLeftInput = queryBySuffix("-align-left");
+				slotSwitch = container.querySelector('[id^="lower-thirds-switch"]');
+
+				bindAccordionHandlers(container);
+				bindMoreHandlers(container);
+
+				bind(styleInput, "change", applyStyleRestrictionsLocal);
+				bind(queryBySuffix("-border-thickness"), "change", syncBorderControlsLocal);
+				bind(queryBySuffix("-border-color"), "change", syncBorderControlsLocal);
+				bind(queryBySuffix("-animation-time"), "input", updateCustomTimeIndicatorsLocal);
+				bind(queryBySuffix("-active-time"), "input", updateCustomTimeIndicatorsLocal);
+				bind(queryBySuffix("-inactive-time"), "input", updateCustomTimeIndicatorsLocal);
+				bind(queryBySuffix("-lock-active"), "change", updateCustomTimeIndicatorsLocal);
+				bind(queryBySuffix("-oneshot"), "change", updateCustomTimeIndicatorsLocal);
+				bind(queryBySuffix("-clean-inputs"), "click", clearPanelInputs);
+				bind(document.getElementById("lower-thirds-masterswitch"), "change", updatePanelVisualStateLocal);
+				bind(slotSwitch, "change", updatePanelVisualStateLocal);
+				bind(queryBySuffix("-name"), "input", updatePanelVisualStateLocal);
+				bind(queryBySuffix("-info"), "input", updatePanelVisualStateLocal);
+				// Debounce batches rapid sequential changes (e.g. loading a memory slot fires
+				// multiple change events synchronously) into one slot/update emission so the
+				// browser source always receives a single, fully-consistent payload.
+				var _emitTimer = null;
+				function scheduleEmitSlotUpdate() {
+					clearTimeout(_emitTimer);
+					_emitTimer = setTimeout(emitSlotUpdateLocal, 0);
+				}
+				bind(document.getElementById("lower-thirds-masterswitch"), "change", scheduleEmitSlotUpdate);
+				bind(slotSwitch, "change", scheduleEmitSlotUpdate);
+				bind(container, "input", scheduleEmitSlotUpdate);
+				bind(container, "change", scheduleEmitSlotUpdate);
+
+				// Sync logo-container panel visibility when the logo checkbox changes.
+				bind(logoCheckbox, "change", function () {
+					var lc = container.querySelector(".logo-container");
+					if (lc) { lc.classList.toggle("hide", !logoCheckbox.checked); }
+				});
+
+				// Number input stepper buttons (stepUp/stepDown via onclick) don't fire
+				// native input/change events. Dispatch one during the bubbling phase so
+				// scheduleEmitSlotUpdate is triggered after the value has already changed.
+				bind(container, "click", function (e) {
+					var btn = e.target;
+					if (btn && btn.tagName === "BUTTON" &&
+							(btn.classList.contains("up") || btn.classList.contains("down"))) {
+						var inp = btn.parentNode && btn.parentNode.querySelector("input[type=number]");
+						if (inp) {
+							inp.dispatchEvent(new Event("input", { bubbles: true }));
+						}
+					}
+				});
+
+				// Restore all storable inputs (name, info, colours, switches, times, etc.)
+				// from localStorage. This replaces the loadData() call that would have been
+				// made by control-panel-modular.global.js, which is skipped when a
+				// controllerFactory is present.
+				if (typeof modularUtils.loadStorableData === "function") {
+					modularUtils.loadStorableData(container, modularUtils);
+				}
+
+				// Bind delegated save handlers so every storable input persists on change.
+				if (typeof modularUtils.bindStorableSave === "function") {
+					modularUtils.bindStorableSave(container, modularUtils);
+				}
+
+				syncBorderControlsLocal();
+				updateCustomTimeIndicatorsLocal();
+				applyStyleRestrictionsLocal();
+				// Apply initial logo-container visibility based on stored checkbox state.
+				(function () {
+					var lc = container.querySelector(".logo-container");
+					if (lc && logoCheckbox) {
+						lc.classList.toggle("hide", logoCheckbox.disabled || !logoCheckbox.checked);
+					}
+				}());
+				bindRenameableHandlers();
+
+				// .slot-storable text is handled by loadStorableData above (via the
+				// .storable / title-storable path). The explicit loop below is kept as a
+				// safety net for any slot that still needs the legacy key fallback.
+				Array.prototype.forEach.call(container.querySelectorAll(".slot-storable"), function (el) {
+					if (!el.id) { return; }
+					var val = typeof modularUtils.storageReadByControlId === "function"
+						? modularUtils.storageReadByControlId(el.id)
+						: localStorage.getItem(el.id);
+					if (val) { el.textContent = val; }
+				});
+
+				bindMemorySlotsLocal();
+				// Expose a lightweight refresh hook so external code (e.g. control-panel-modular)
+				// can re-run slot visual checks after loading data into the DOM.
+				container.__refreshMemorySlots = checkSlotsLocal;
+				bindSlotStatusAutoloadLocal();
+				updatePanelVisualStateLocal();
+				emitSlotUpdateLocal();
+				initTooltips();
+			}
+
+			return {
+				dispose: function () {
+					if (typeof unsubscribeStatus === "function") {
+						unsubscribeStatus();
+					}
+					while (listeners.length) {
+						listeners.pop()();
+					}
+					return null;
+				},
+				context: context
+			};
+		}
 	};
 })();

@@ -26,7 +26,7 @@
   function mount(container, settings, context) {
     var slotNumber = getSlotNumber(context);
     var root = document.createElement("section");
-    root.className = "component-two-person slot-" + slotNumber + " hide-anim style-1";
+    root.className = "component-two-person slot-" + slotNumber + " hide-anim style-1 left";
     root.id = "lower-third-" + slotNumber;
     root.innerHTML =
       '<div class="tp-stage">' +
@@ -68,6 +68,14 @@
     var leftNode = root.querySelector(".tp-left");
     var rightNode = root.querySelector(".tp-right");
     var styleNum = String(settings.style || "1");
+    var align = settings.align || "left";
+
+    if (align !== "left" && align !== "center" && align !== "right") {
+      align = "left";
+    }
+
+    root.classList.remove("left", "center", "right");
+    root.classList.add(align);
 
     root.classList.remove("style-1", "style-2", "style-3");
     root.classList.add("style-" + styleNum);

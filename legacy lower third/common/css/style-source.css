@@ -511,81 +511,53 @@ body {
 
 #lower-third-1.left{
     left: var(--alt-1-margin-h);
-	right: auto;
-	transform: none;
     bottom: var(--alt-1-margin-v);
 }
 #lower-third-1.right{
-	left: auto;
     flex-direction: row-reverse;
     right: var(--alt-1-margin-h);
-	transform: none;
     bottom: var(--alt-1-margin-v);
 }
 #lower-third-1.center{
-	left: 50%;
-	right: auto;
-	transform: translateX(-50%);
 	bottom: var(--alt-1-margin-v);
 }
 
 #lower-third-2.left{
     left: var(--alt-2-margin-h);
-	right: auto;
-	transform: none;
     bottom: var(--alt-2-margin-v);
 }
 #lower-third-2.right{
-	left: auto;
     flex-direction: row-reverse;
     right: var(--alt-2-margin-h);
-	transform: none;
     bottom: var(--alt-2-margin-v);
 }
 #lower-third-2.center{
-	left: 50%;
-	right: auto;
-	transform: translateX(-50%);
 	bottom: var(--alt-2-margin-v);
 }
 
 #lower-third-3.left{
     left: var(--alt-3-margin-h);
-	right: auto;
-	transform: none;
     bottom: var(--alt-3-margin-v);
 }
 #lower-third-3.right{
-	left: auto;
     flex-direction: row-reverse;
     right: var(--alt-3-margin-h);
-	transform: none;
     bottom: var(--alt-3-margin-v);
 }
 #lower-third-3.center{
-	left: 50%;
-	right: auto;
-	transform: translateX(-50%);
 	bottom: var(--alt-3-margin-v);
 }
 
 #lower-third-4.left{
     left: var(--alt-4-margin-h);
-	right: auto;
-	transform: none;
     bottom: var(--alt-4-margin-v);
 }
 #lower-third-4.right{
-	left: auto;
     flex-direction: row-reverse;
     right: var(--alt-4-margin-h);
-	transform: none;
     bottom: var(--alt-4-margin-v);
 }
 #lower-third-4.center{
-	left: 50%;
-	right: auto;
-	transform: translateX(-50%);
 	bottom: var(--alt-4-margin-v);
 }
 

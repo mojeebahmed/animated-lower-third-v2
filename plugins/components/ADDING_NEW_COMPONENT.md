@@ -338,30 +338,27 @@ Self-contained lower third component for [description].
 ✅ Independent control logic
 ```
 
-## Step 8: Register Component in Control Panel HTML
+## Step 8: Register Component in Manifest and Panel Registry
 
-**File**: `lower thirds/control-panel-modular.html`
+1. Add your component ID to `plugins/plugins.manifest.js` in `components`.
+2. Create `control-panel/panel.global.js` and register `window.ModularPanels["your-component-name"]`.
+3. Ensure panel metadata includes:
 
-Add the new component's files to the load sequence:
-
-```html
-<!-- Load your component's template -->
-<script src="../plugins/components/lower-thirds/your-component-name/control-panel/panel.global.js"></script>
-
-<!-- Load your component's CSS -->
-<link rel="stylesheet" href="../plugins/components/lower-thirds/your-component-name/control-panel/style-control_panel.css">
-<link rel="stylesheet" href="../plugins/components/lower-thirds/your-component-name/control-panel/cp-icons.css">
-
-<!-- Load your component's runtime -->
-<script src="../plugins/components/lower-thirds/your-component-name/control-panel/control-panel-modular.global.js"></script>
+```javascript
+window.ModularPanels["your-component-name"] = {
+  baseSlotIndex: 1,
+  cssPaths: [
+    "../plugins/components/lower-thirds/your-component-name/control-panel/style-control_panel.css",
+    "../plugins/components/lower-thirds/your-component-name/control-panel/cp-icons.css"
+  ],
+  panelScripts: [
+    "../plugins/components/lower-thirds/your-component-name/control-panel/control-panel-modular.global.js"
+  ],
+  html: "..."
+};
 ```
 
-Also register renderer in browser-source.html:
-
-```html
-<script src="../plugins/components/lower-thirds/your-component-name/component/render.global.js"></script>
-<link rel="stylesheet" href="../plugins/components/lower-thirds/your-component-name/component/render.css">
-```
+No direct edits to `lower thirds/control-panel-modular.html` or `lower thirds/browser-source-modular.html` are required for standard plugin loading.
 
 ## Step 9: Test
 

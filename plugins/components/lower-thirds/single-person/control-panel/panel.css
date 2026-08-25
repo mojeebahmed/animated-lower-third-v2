@@ -1,0 +1,110 @@
+/** Single-Person (LT1) Control Panel Styles
+ *  Contains only #alt-1 specific styling
+ */
+
+/* Accordion styling for LT1 */
+#alt-1-config-content > .accordion > i.fas {
+    height: 10px;
+    overflow: hidden;
+}
+
+/* LT1 Config content container */
+#alt-1-config-content {
+  box-shadow: inset 0px 0px 5px 0px rgb(0 0 0 / 20%);
+  border: var(--obs-panel-border);
+  padding: 5px;
+  margin-bottom: 15px;
+  border-radius: 3px;
+  transition: background 0.5s;
+}
+
+#alt-1-config-content.active {
+  box-shadow: 0px 0px 2px 0px rgb(222, 240, 255),
+              0px 0px 12px 0px rgb(0,149,255);
+  border-radius: 3px;
+}
+#alt-1-config-content.inactive {
+  box-shadow: 0px 0px 2px 0px rgb(255,231,231),
+              0px 0px 12px 0px rgb(255,13,13);
+  border-radius: 3px;
+}
+
+/* LT1 Color pickers */
+#alt-1-name-color, #alt-1-info-color {
+  width: 45px;
+  height: 15px;
+  border: none;
+  border-radius: var(--element-radius);
+  padding: 3px;
+  float: right;
+  font-size: 9px;
+  transition: 0.1s;
+  cursor: pointer;
+  text-align: center;
+  margin: 4px;
+}
+#alt-1-name-color.jscolor-active, #alt-1-info-color.jscolor-active {
+  cursor: text;
+}
+
+/* LT1 Style color pickers */
+#alt-1-style-color-1, #alt-1-style-color-2, #alt-1-style-color-3, #alt-1-style-color-4 {
+  width: 45px;
+  height: 15px;
+  border: none;
+  border-radius: var(--element-radius);
+  padding: 3px;
+  font-size: 9px;
+  transition: 0.1s;
+  cursor: pointer;
+  text-align: center;
+  margin: 4px 4px 4px 3px;
+}
+
+/* LT1 Custom times label */
+label#alt-1-custom-times::after {
+  display: none;
+}
+
+label#alt-1-custom-times {
+  width: 15px;
+  height: 15px;
+  display: flex;
+  margin: 1px!important;
+}
+
+#alt-1-custom-times + .hidable {
+  margin-top: 0px;
+}
+
+label#alt-1-custom-times i.fas {
+  font-size: 12px;
+  font-weight: 100;
+  margin: 0;
+  color: #666666;
+}
+label#alt-1-custom-times.active > .icon-btn {
+  background-color: var(--main-color);
+}
+label#alt-1-custom-times > .icon-btn.active {
+  background-color: var(--main-color);
+}
+
+/* LT1 Input fields */
+input#alt-1-name, input#alt-1-info {
+    float: left;
+    width: calc(100% - 92px);
+    margin-right: 0px;
+    border-radius: 2px 0 0 2px;
+    border-right: 0;
+}
+#alt-1-name-appearance, #alt-1-info-appearance {
+    float: right;
+    background-color: var(--obs-field-background);
+    border-radius: 0 var(--element-radius) var(--element-radius) 0;
+    border: var(--obs-field-border);
+    border-left: 0;
+    box-sizing: border-box;
+    height: 23px;
+    width: 92px;
+}
