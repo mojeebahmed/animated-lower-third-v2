@@ -339,19 +339,6 @@ body.browser-source.lower-thirds{
   background: var(--main-color);
   border: 1px solid var(--main-color);
 }
-.panel-bottom > ul > li.custom-logo::before {
-  content: '';
-  background-color: var(--main-color);
-  width: 2px;
-  height: 2px;
-  display: block;
-  position: absolute;
-  margin: 13px 0px 0px 1px;
-  border-radius: 50%;
-}
-.panel-bottom > ul > li.active-slot.custom-logo::before {
-  background-color: var(--obs-field-background);
-}
 .panel-bottom > ul > li.next-to-load {
   animation: blinker-white 0.25s ease-in infinite;
 }
