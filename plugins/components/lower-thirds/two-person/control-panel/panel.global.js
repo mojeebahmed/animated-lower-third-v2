@@ -9,9 +9,6 @@
 			"../plugins/components/lower-thirds/two-person/control-panel/panel.css",
 			"../plugins/components/lower-thirds/two-person/control-panel/cp-icons.css"
 		],
-		panelScripts: [
-			"../plugins/components/lower-thirds/two-person/control-panel/control-panel-modular.global.js"
-		],
 		html: `<div id="alt-2-config-content">
 					<label class="switch">
 					<input class="checkbox-storable" type="checkbox" id="lower-thirds-switch2">
@@ -1063,9 +1060,8 @@
 				});
 
 				// Restore all storable inputs (name, info, colours, switches, times, etc.)
-				// from localStorage. This replaces the loadData() call that would have been
-				// made by control-panel-modular.global.js, which is skipped when a
-				// controllerFactory is present.
+				// from localStorage. This replaces the legacy loadData() call (see the
+				// now-removed control-panel-modular.global.js).
 				if (typeof modularUtils.loadStorableData === "function") {
 					modularUtils.loadStorableData(container, modularUtils);
 				}

@@ -37,7 +37,7 @@ Browser Source (file://...)
 |------|------|
 | `modular-runtime.global.js` | **Heart of the system** — exposes `window.ModularRuntime` with 4 factories: `createStateStore`, `createEventBus`, `createPluginRegistry`, `createRendererHost` |
 | `bootstrap-browser.js` | Boots browser source: loads plugins, mounts slots, sets up animation timing loop, handles incoming events |
-| `control-panel-runtime-v4.js` | Shared panel init: accordions, tabs, themes, jscolor, memory slots |
+| `control-panel-runtime-v4.js` | Global-scope shared handlers: main accordion/"Show More", tabs, themes, custom fonts, logo popup, import/export/reset. Per-slot memory-slot logic lives in each component's own `panel.global.js` |
 | `control-panel-composition.global.js` | Builds slot layout: reads manifest+config, remaps panel HTML for slot numbers, injects into `#sortable` |
 | `control-panel-panel-loader.global.js` | Loads each component's control panel script (deduplicates) |
 | `browser-source-asset-loader.global.js` | Dynamically loads all plugin scripts from manifest, resolves `ModularBrowserAssetsReady` Promise |
@@ -64,9 +64,11 @@ component/
   render.global.js   ← implements { manifest, mount, update, unmount }
   render.css         ← layout only (no animation)
 control-panel/
-  panel.global.js           ← HTML template + registers in window.ModularPanels
-  control-panel-modular.global.js  ← slot control logic, event bus wiring
-  panel.css                 ← component-specific control panel styles
+  panel.global.js    ← HTML template, registers in window.ModularPanels, and
+                        defines `controllerFactory` (slot control logic, event
+                        bus wiring) — see single-person/two-person for the
+                        current pattern
+  panel.css          ← component-specific control panel styles
 README.md
 ```
 
@@ -84,10 +86,9 @@ README.md
 1. Create folder `plugins/components/lower-thirds/<my-component>/`
 2. Implement `component/render.global.js` (`mount`, `update`, `unmount`)
 3. Create `component/render.css` (layout only)
-4. Create `control-panel/panel.global.js` (HTML template + metadata)
-5. Create `control-panel/control-panel-modular.global.js` (logic)
-6. Add `"my-component"` to `plugins.manifest.js` → `components` array
-7. Nothing else needs editing
+4. Create `control-panel/panel.global.js` (HTML template + metadata + `controllerFactory` for slot logic)
+5. Add `"my-component"` to `plugins.manifest.js` → `components` array
+6. Nothing else needs editing
 
 ### Adding a new style (checklist)
 

@@ -119,10 +119,9 @@
   }
 
   // Ensure shared handlers (theme, main accordion, data handlers, logo popups, etc.)
-  // are initialised. control-panel-modular.global.js is not loaded when a
-  // controllerFactory is present, so it can no longer be relied on to call
-  // initializeComponent(). This is the last script in the loading order, and all
-  // controllerFactories have already run (data-controller-mounted is set), so
+  // are initialised. Both components use controllerFactory (see panel.global.js),
+  // so nothing else calls this. This is the last script in the loading order, and
+  // all controllerFactories have already run (data-controller-mounted is set), so
   // bindAccordionAndMoreHandlers() will correctly skip slot-managed accordions.
   if (window.ControlPanelRuntimeV4 && typeof window.ControlPanelRuntimeV4.ensureSharedHandlers === "function") {
     window.ControlPanelRuntimeV4.ensureSharedHandlers();

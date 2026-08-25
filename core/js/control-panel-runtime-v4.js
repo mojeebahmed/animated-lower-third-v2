@@ -323,21 +323,50 @@
       };
 
       window.okLogoPopup = function (logo, logo_default) {
-        var src = document.getElementById("logo-file").files[0];
+        var file = document.getElementById("logo-file").files[0];
         var popup_preview = $("#logo-file-preview").attr("src");
         var preview = document.getElementById(logo);
         var alt_logo_preview = logo_default.replace("-default", "-preview");
-        if (src) {
-          preview.src = "../logos/" + src.name;
-          $(preview).change();
-          if (logo === logo_default && $("#" + alt_logo_preview).hasClass('default')) {
-            $("#" + alt_logo_preview).attr("src", "../logos/" + src.name).change();
-          }
-        } else if (!popup_preview) {
-          preview.src = $("#" + logo_default).attr("src");
-          $(preview).change();
+
+        // bindStorableSave() (control-panel-utils.js) listens for native
+        // "change" events via addEventListener to persist .logo-storable src
+        // values. jQuery's $(el).change() only dispatches its own synthetic
+        // event for non-form elements like <img> — it never reaches that
+        // native listener, so the picked logo would apply visually but never
+        // actually get saved (confirmed: nothing was written to localStorage
+        // after $(preview).change()). Dispatch a real DOM event instead.
+        function fireNativeChange(el) {
+          el.dispatchEvent(new Event("change", { bubbles: true }));
         }
-        document.getElementById("select-image").classList.add("hide");
+
+        function applySrc(dataUrl) {
+          preview.src = dataUrl;
+          fireNativeChange(preview);
+          if (logo === logo_default && $("#" + alt_logo_preview).hasClass('default')) {
+            var altPreviewEl = document.getElementById(alt_logo_preview);
+            altPreviewEl.setAttribute("src", dataUrl);
+            fireNativeChange(altPreviewEl);
+          }
+          document.getElementById("select-image").classList.add("hide");
+        }
+
+        if (file) {
+          // Read the picked file into a self-contained base64 data: URL rather
+          // than guessing a "../logos/<filename>" path — the file can live
+          // anywhere on disk, and only files already sitting in the bundled
+          // logos/ folder would ever resolve under that guessed path. A data
+          // URL works regardless of the original file's location and survives
+          // reload (an object URL from URL.createObjectURL would not).
+          var reader = new FileReader();
+          reader.onload = function (e) {
+            applySrc(e.target.result);
+          };
+          reader.readAsDataURL(file);
+        } else if (!popup_preview) {
+          applySrc($("#" + logo_default).attr("src"));
+        } else {
+          document.getElementById("select-image").classList.add("hide");
+        }
       };
 
       window.cancelLogoPopup = function () { document.getElementById("select-image").classList.add("hide"); };
@@ -368,163 +397,7 @@
     initLogoHandlers();
   }
 
-  // ──────────────────────────────────────────────────────────────────────────
-  // Slot-Specific Initialization: Called once per component (slot index)
-  // ──────────────────────────────────────────────────────────────────────────
-
   window.ControlPanelRuntimeV4 = {
-    ensureSharedHandlers: initializeSharedHandlers,
-    registerComponent: function (config) {
-      if (!config || !config.slotIndex) {
-        console.error("ControlPanelRuntimeV4.registerComponent: missing slotIndex");
-        return;
-      }
-
-      initializeSharedHandlers();
-
-      var slotIndex = config.slotIndex;
-      var memorySelectors = config.memorySelectors || {};
-      var defaults = config.defaults || {};
-      var logoDefault = config.logoDefault;
-      var componentType = config.componentType || "single-person";
-      var utils = window.ControlPanelModularUtils || {};
-
-      var slotDeleted = false;
-      var buses = {};
-
-      function getBus() {
-        if (!buses.main) {
-          buses.main = utils.getEventBus ? utils.getEventBus("obs-lower-thirds-modular") : {
-            emit: function () {},
-            on: function () { return function () {}; }
-          };
-        }
-        return buses.main;
-      }
-
-      function isControllerManagedSlot() {
-        return utils.isControllerManagedSlot && utils.isControllerManagedSlot(slotIndex);
-      }
-
-      function isControllerManagedElement(element) {
-        return utils.isControllerManagedElement && utils.isControllerManagedElement(element);
-      }
-
-      // ── Memory slots system ──────────────────────────────────────────────
-      function setupMemorySlotsSystem() {
-        if (!memorySelectors.list) {
-          return;
-        }
-
-        var memory_slot = memorySelectors.list;
-        var name = memorySelectors.name;
-        var info = memorySelectors.info;
-        var logo = memorySelectors.logo;
-        var rightName = memorySelectors.rightName;
-        var rightInfo = memorySelectors.rightInfo;
-        var rightLogo = memorySelectors.rightLogo;
-
-        function persistSlotValues(slotEl) {
-          $(slotEl).children('.slot-storable').each(function () {
-            storageWriteByControlId($(this).attr('id'), $(this).text());
-          });
-        }
-
-        var slot_id, name_id, info_id, logo_id;
-
-        $("ul" + memory_slot + " li").mousedown(function () {
-          slot_id = $(this).attr('id');
-          name_id = $(this).children('.stored-name').attr('id');
-          info_id = $(this).children('.stored-info').attr('id');
-          logo_id = $(this).children('.stored-logo').attr('id');
-          var right_name_id = $(this).children('.stored-right-name').attr('id');
-          var right_info_id = $(this).children('.stored-right-info').attr('id');
-          var right_logo_id = $(this).children('.stored-right-logo').attr('id');
-          clearTimeout(this.downTimer);
-          this.downTimer = setTimeout(function () {
-            document.getElementById(slot_id).classList.add("delete");
-            $('#' + name_id)[0].innerHTML = "";
-            $('#' + info_id)[0].innerHTML = "";
-            $('#' + logo_id)[0].innerHTML = "";
-            if (right_name_id) { $('#' + right_name_id)[0].innerHTML = ""; }
-            if (right_info_id) { $('#' + right_info_id)[0].innerHTML = ""; }
-            if (right_logo_id) { $('#' + right_logo_id)[0].innerHTML = ""; }
-            config.updateMemorySlotTooltips && config.updateMemorySlotTooltips();
-            persistSlotValues(document.getElementById(slot_id));
-            config.refreshData && config.refreshData();
-            slotDeleted = true;
-          }, 600);
-        }).mouseup(function () {
-          clearTimeout(this.downTimer);
-          document.getElementById(slot_id).classList.remove("delete");
-          if (!slotDeleted) {
-            if ($('#' + name_id).is(':empty') && $('#' + info_id).is(':empty')) {
-              var nv = $(name + ":text").val();
-              var iv = $(info + ":text").val();
-              var rnv = rightName ? $(rightName + ":text").val() : "";
-              var riv = rightInfo ? $(rightInfo + ":text").val() : "";
-              if ((nv && iv) || (rnv && riv)) {
-                $('#' + name_id)[0].innerHTML = nv;
-                $('#' + info_id)[0].innerHTML = iv;
-                if (rightName && rightInfo) {
-                  $('#' + $(this).children('.stored-right-name').attr('id'))[0].innerHTML = rnv;
-                  $('#' + $(this).children('.stored-right-info').attr('id'))[0].innerHTML = riv;
-                }
-                config.updateMemorySlotTooltips && config.updateMemorySlotTooltips();
-                persistSlotValues(this);
-                config.refreshData && config.refreshData();
-              }
-            } else {
-              var nl = $(this).children('#' + name_id).text();
-              var il = $(this).children('#' + info_id).text();
-              var slotNum = /#alt-(\d+)-/.exec(name);
-              $(name + ":text").val(nl).change();
-              $(info + ":text").val(il).change();
-              if (rightName && rightInfo) {
-                var rnameId = $(this).children('.stored-right-name').attr('id');
-                var rinfoId = $(this).children('.stored-right-info').attr('id');
-                $(rightName + ":text").val($(this).children('#' + rnameId).text()).change();
-                $(rightInfo + ":text").val($(this).children('#' + rinfoId).text()).change();
-              }
-              if (slotNum && config.maybeAutotriggerSlot) {
-                config.maybeAutotriggerSlot(Number(slotNum[1]));
-              }
-            }
-          } else {
-            slotDeleted = false;
-          }
-        });
-      }
-
-      // ── Tooltip refresh triggers ─────────────────────────────────────────
-      function bindTooltipRefreshTriggers() {
-        if (!memorySelectors.list || window.__tooltipRefreshBound || window["__tooltipRefreshBound_" + slotIndex]) {
-          return;
-        }
-        window["__tooltipRefreshBound_" + slotIndex] = true;
-        $(document).on("mouseup.ltTooltip keyup.ltTooltip", "ul" + memorySelectors.list + " li", function () {
-          setTimeout(config.updateMemorySlotTooltips, 0);
-        });
-        $(document).on("mousedown.ltTooltip", "ul" + memorySelectors.list + " li", function () {
-          setTimeout(config.updateMemorySlotTooltips, 650);
-        });
-      }
-
-      // ── Persistence handlers ─────────────────────────────────────────────
-      function setupPersistence() {
-        if (!config.setupPersistence) {
-          return;
-        }
-        config.setupPersistence({
-          slotIndex: slotIndex,
-          isControllerManaged: isControllerManagedElement
-        });
-      }
-
-      // Run slot-specific setup
-      setupMemorySlotsSystem();
-      bindTooltipRefreshTriggers();
-      setupPersistence();
-    }
+    ensureSharedHandlers: initializeSharedHandlers
   };
 })();
