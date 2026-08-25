@@ -38,6 +38,13 @@ test.describe('Memory Slots – LT1', () => {
     await expect(slots).toHaveCount(10);
   });
 
+  test('1d. Each memory slot displays its own slot number', async ({ page }) => {
+    const numbers = await page.$$eval('#alt-1-memory-slots li .slot-number', els =>
+      els.map(el => el.textContent)
+    );
+    expect(numbers).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
+  });
+
   test('1b. Saving two slots for LT1 writes content into the slot elements', async ({ page }) => {
     // Slot 1: first person.
     await fillAndTrigger(page, '#alt-1-name', 'Alice');
