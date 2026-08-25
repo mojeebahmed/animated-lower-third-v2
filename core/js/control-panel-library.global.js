@@ -101,7 +101,7 @@
       nameInput.value = "";
       infoInput.value = "";
       saveBtn.title = "Add entry";
-      saveBtn.innerHTML = '<div class="icon icon-plus"></div>';
+      saveBtn.innerHTML = '<div class="icon-btn icon icon-plus"></div>';
       cancelBtn.classList.add("hide");
       Array.prototype.forEach.call(list.querySelectorAll(".library-entry.editing"), function (el) {
         el.classList.remove("editing");
@@ -139,15 +139,15 @@
             '<span class="library-entry-name">' + escapeHtml(entry.name) + '</span>' +
             '<span class="library-entry-info">' + escapeHtml(entry.info) + '</span>' +
           '</div>' +
-          '<div class="library-entry-edit" title="Edit"><div class="icon icon-pen"></div></div>' +
-          '<div class="library-entry-delete" title="Hold to delete"><div class="icon icon-trash"></div></div>';
+          '<div class="library-entry-edit" title="Edit"><div class="icon-btn icon icon-pen"></div></div>' +
+          '<div class="library-entry-delete" title="Hold to delete"><div class="icon-btn icon icon-trash"></div></div>';
 
         li.querySelector(".library-entry-edit").addEventListener("click", function () {
           editingId = entry.id;
           nameInput.value = entry.name || "";
           infoInput.value = entry.info || "";
           saveBtn.title = "Save changes";
-          saveBtn.innerHTML = '<div class="icon icon-pen"></div>';
+          saveBtn.innerHTML = '<div class="icon-btn icon icon-check"></div>';
           cancelBtn.classList.remove("hide");
           render();
           nameInput.focus();

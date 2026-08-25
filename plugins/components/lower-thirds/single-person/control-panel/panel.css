@@ -118,21 +118,38 @@ input#alt-1-info.library-entry-display {
 }
 /* Id selector needed: ".panel button { width: 100% }" (specificity 0,1,1)
    otherwise beats a plain class rule (0,1,0) — same fix as the Library
-   section's own add/save button. */
-#alt-1-entry-add,
+   section's own add/save button. Reset to a plain transparent wrapper —
+   the inner .icon-btn div supplies the actual visible square/hover
+   styling, matching the fill-color-toggle etc. elsewhere in this panel. */
 #alt-1-entry-edit,
 #alt-1-entry-clear {
   flex-shrink: 0;
-  width: 23px;
-  height: 23px;
+  width: auto;
+  height: auto;
   margin: 0;
   padding: 0;
+  background: none;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 #alt-1-entry-edit.hide {
   display: none;
+}
+
+/* LT1 header "add new library entry" button (moved out of the per-side
+   picker row — with two sides on two-person it looked odd there; a single
+   button at the LT level makes more sense). */
+#alt-1-entry-add {
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  display: inline-flex;
+  vertical-align: middle;
 }
 #alt-1-name-appearance, #alt-1-info-appearance {
     float: right;

@@ -18,6 +18,9 @@
 						<input class="checkbox-storable" type="checkbox" id="alt-2-preview">
 						<div class="icon-btn icon icon-search"></div>
 					</label>
+					<button type="button" class="library-entry-add-header" id="alt-2-entry-add" title="Add new library entry">
+						<div class="icon-btn icon icon-plus"></div>
+					</button>
 					<div class="drag-handle">
 						<div class="alt-number-icon">2</div>
 						<div id="alt-2-title" class="renameable title-storable">Lower Third 2</div>
@@ -179,14 +182,11 @@
 									<select class="storable library-entry-picker" id="alt-2-entry-picker" tabindex="4">
 										<option value="">— Select —</option>
 									</select>
-									<button type="button" class="library-entry-add" id="alt-2-entry-add" title="Add new entry">
-										<div class="icon icon-plus"></div>
-									</button>
 									<button type="button" class="library-entry-edit-toggle hide" id="alt-2-entry-edit" title="Edit selected entry">
-										<div class="icon icon-pen"></div>
+										<div class="icon-btn icon icon-pen"></div>
 									</button>
 									<button type="button" class="library-entry-clear" id="alt-2-entry-clear" title="Clear selection">
-										<div class="icon icon-cross"></div>
+										<div class="icon-btn icon icon-cross"></div>
 									</button>
 								</div>
 								<input type="text" id="alt-2-name" class="library-entry-display" placeholder="Name" disabled>
@@ -226,14 +226,11 @@
 									<select class="storable library-entry-picker" id="alt-2-right-entry-picker" tabindex="6">
 										<option value="">— Select —</option>
 									</select>
-									<button type="button" class="library-entry-add" id="alt-2-right-entry-add" title="Add new entry">
-										<div class="icon icon-plus"></div>
-									</button>
 									<button type="button" class="library-entry-edit-toggle hide" id="alt-2-right-entry-edit" title="Edit selected entry">
-										<div class="icon icon-pen"></div>
+										<div class="icon-btn icon icon-pen"></div>
 									</button>
 									<button type="button" class="library-entry-clear" id="alt-2-right-entry-clear" title="Clear selection">
-										<div class="icon icon-cross"></div>
+										<div class="icon-btn icon icon-cross"></div>
 									</button>
 								</div>
 								<input type="text" id="alt-2-right-name" class="library-entry-display" placeholder="Name" disabled>
@@ -860,7 +857,7 @@
 				if (infoDisplay) { infoDisplay.disabled = !editing; }
 				if (pickerEl) { pickerEl.disabled = editing; }
 				if (editBtn) {
-					editBtn.innerHTML = editing ? '<div class="icon icon-plus"></div>' : '<div class="icon icon-pen"></div>';
+					editBtn.innerHTML = editing ? '<div class="icon-btn icon icon-check"></div>' : '<div class="icon-btn icon icon-pen"></div>';
 					editBtn.title = editing ? "Save changes" : "Edit selected entry";
 				}
 				if (clearBtn) {
@@ -1319,9 +1316,18 @@
 					checkSlotsLocal();
 				});
 
+				// A single "+" button at the LT level (in the header, next to
+				// preview) rather than one per side — with two sides, a per-side add
+				// button looked redundant/odd (which one would it even add for?).
+				bind(queryBySuffix("-entry-add"), "click", function () {
+					if (window.ControlPanelLibrary && typeof window.ControlPanelLibrary.focusAddForm === "function") {
+						window.ControlPanelLibrary.focusAddForm();
+					}
+				});
+
 				[
-					{ side: "left", pickerSuffix: "-entry-picker", clearSuffix: "-entry-clear", addSuffix: "-entry-add", editSuffix: "-entry-edit", nameSuffix: "-name", infoSuffix: "-info" },
-					{ side: "right", pickerSuffix: "-right-entry-picker", clearSuffix: "-right-entry-clear", addSuffix: "-right-entry-add", editSuffix: "-right-entry-edit", nameSuffix: "-right-name", infoSuffix: "-right-info" }
+					{ side: "left", pickerSuffix: "-entry-picker", clearSuffix: "-entry-clear", editSuffix: "-entry-edit", nameSuffix: "-name", infoSuffix: "-info" },
+					{ side: "right", pickerSuffix: "-right-entry-picker", clearSuffix: "-right-entry-clear", editSuffix: "-right-entry-edit", nameSuffix: "-right-name", infoSuffix: "-right-info" }
 				].forEach(function (cfg) {
 					bind(queryBySuffix(cfg.clearSuffix), "click", function () {
 						var pickerEl = queryBySuffix(cfg.pickerSuffix);
@@ -1336,12 +1342,6 @@
 						}
 						pickerEl.value = "";
 						pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
-					});
-
-					bind(queryBySuffix(cfg.addSuffix), "click", function () {
-						if (window.ControlPanelLibrary && typeof window.ControlPanelLibrary.focusAddForm === "function") {
-							window.ControlPanelLibrary.focusAddForm();
-						}
 					});
 
 					bind(queryBySuffix(cfg.editSuffix), "click", function () {

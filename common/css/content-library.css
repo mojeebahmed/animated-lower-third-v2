@@ -63,22 +63,19 @@
   text-overflow: ellipsis;
 }
 
+/* Icons reuse the app's standard .icon-btn square (same style as the
+   background-color fill toggle etc. in each LT's settings) instead of a
+   bespoke smaller size, so every add/edit/delete/cancel action across the
+   app looks consistent. */
 .library-entry-edit,
 .library-entry-delete {
   cursor: pointer;
-  width: 15px;
-  height: 15px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.library-entry-edit .icon,
-.library-entry-delete .icon {
-  width: 11px;
-  height: 11px;
-}
-.library-entry.deleting .library-entry-delete .icon {
+.library-entry.deleting .library-entry-delete .icon-btn {
   background-color: var(--main-color, #d54141);
 }
 
@@ -112,14 +109,18 @@
 /* IDs, not classes: ".panel button" (specificity 0,1,1) otherwise beats a
    plain ".library-save-btn" class rule (0,1,0) and wins the cascade, which
    is exactly what claimed the whole flex row and squeezed the name/info
-   inputs down to nothing. */
+   inputs down to nothing. Reset to a plain transparent wrapper — the inner
+   .icon-btn div supplies the actual visible square/hover styling, matching
+   the rest of the app's icon buttons. */
 #library-save-btn,
 #library-cancel-btn {
   flex-shrink: 0;
-  width: 23px;
-  height: 23px;
+  width: auto;
+  height: auto;
   margin: 0;
   padding: 0;
+  background: none;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
