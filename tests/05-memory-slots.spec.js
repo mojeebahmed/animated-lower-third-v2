@@ -27,6 +27,7 @@ const {
   expandPanel,
   fillAndTrigger,
   setLtEntry,
+  setLtRightEntry,
   saveMemorySlot,
   loadMemorySlot,
   holdDeleteMemorySlot,
@@ -200,6 +201,10 @@ test.describe('Memory Slots – LT1', () => {
 });
 
 // ─── LT2 memory slots ──────────────────────────────────────────────────────
+// LT2 (two-person) slots store two entryId references each
+// (.stored-left-entry-id / .stored-right-entry-id, CONTENT-LIBRARY-PLAN.md
+// phase 4) instead of raw text. Same edit-in-place binding rules as LT1
+// apply, per side.
 
 test.describe('Memory Slots – LT2', () => {
   test.beforeEach(async ({ page }) => {
@@ -212,53 +217,67 @@ test.describe('Memory Slots – LT2', () => {
     await expect(slots).toHaveCount(10);
   });
 
-  test('2b. Saving two slots for LT2 persists names to localStorage', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-2-name', 'Iris');
-    await fillAndTrigger(page, '#alt-2-info', 'Analyst');
+  test('2b. Saving two slots for LT2 persists the selected entryId to localStorage', async ({ page }) => {
+    const irisId = await setLtEntry(page, 2, 'Iris', 'Analyst');
     await saveMemorySlot(page, 'alt-2-slot-1');
 
-    const stored = await getStoredValue(page, 'alt-2-name-1');
-    expect(stored).toBe('Iris');
+    const stored = await getStoredValue(page, 'alt-2-left-entry-id-1');
+    expect(stored).toBe(irisId);
 
-    await fillAndTrigger(page, '#alt-2-name', 'Jack');
-    await fillAndTrigger(page, '#alt-2-info', 'Consultant');
+    // Rebind to a scratch slot with the still-selected entry before picking
+    // Jack, so slot 1 isn't edited in place by the next selection (see
+    // tests/19's "edit in place" rules — this mirrors the LT1 pattern above).
+    await saveMemorySlot(page, 'alt-2-slot-10');
+    const jackId = await setLtEntry(page, 2, 'Jack', 'Consultant');
     await saveMemorySlot(page, 'alt-2-slot-2');
 
-    const stored2 = await getStoredValue(page, 'alt-2-name-2');
-    expect(stored2).toBe('Jack');
+    const stored2 = await getStoredValue(page, 'alt-2-left-entry-id-2');
+    expect(stored2).toBe(jackId);
   });
 
-  test('3. Loading a saved LT2 slot restores text inputs', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-2-name', 'Kira');
-    await fillAndTrigger(page, '#alt-2-info', 'Strategist');
+  test('3. Loading a saved LT2 slot restores both sides', async ({ page }) => {
+    const kiraId = await setLtEntry(page, 2, 'Kira', 'Strategist');
+    const finnId = await setLtRightEntry(page, 2, 'Finn', 'Analyst');
     await saveMemorySlot(page, 'alt-2-slot-1');
 
-    await fillAndTrigger(page, '#alt-2-name', '');
-    await fillAndTrigger(page, '#alt-2-info', '');
+    // Rebind away before picking something else, so slot 1 is untouched.
+    await saveMemorySlot(page, 'alt-2-slot-10');
+    await setLtEntry(page, 2, 'Someone Else', 'Other');
 
     await loadMemorySlot(page, 'alt-2-slot-1');
 
+    await expect(page.locator('#alt-2-entry-picker')).toHaveValue(kiraId);
+    await expect(page.locator('#alt-2-right-entry-picker')).toHaveValue(finnId);
     await expect(page.locator('#alt-2-name')).toHaveValue('Kira');
     await expect(page.locator('#alt-2-info')).toHaveValue('Strategist');
+    await expect(page.locator('#alt-2-right-name')).toHaveValue('Finn');
+    await expect(page.locator('#alt-2-right-info')).toHaveValue('Analyst');
   });
 
-  test('4. Hold-to-delete clears an LT2 memory slot', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-2-name', 'Lena');
-    await fillAndTrigger(page, '#alt-2-info', 'Director');
+  test('4. Hold-to-delete clears an LT2 memory slot (both sides)', async ({ page }) => {
+    await setLtEntry(page, 2, 'Lena', 'Director');
     await saveMemorySlot(page, 'alt-2-slot-3');
 
     await holdDeleteMemorySlot(page, 'alt-2-slot-3');
 
-    const storedName = await getStoredValue(page, 'alt-2-name-3');
-    expect(storedName ?? '').toBe('');
+    const storedLeft = await getStoredValue(page, 'alt-2-left-entry-id-3');
+    expect(storedLeft ?? '').toBe('');
+  });
+
+  test('4b. Editing the picker while an LT2 slot is bound updates that slot in place', async ({ page }) => {
+    const irisId = await setLtEntry(page, 2, 'Iris', 'Analyst');
+    await saveMemorySlot(page, 'alt-2-slot-1');
+    await expect(page.locator('#alt-2-left-entry-id-1')).toHaveText(irisId);
+
+    const jackId = await setLtEntry(page, 2, 'Jack', 'Consultant');
+    await expect(page.locator('#alt-2-left-entry-id-1')).toHaveText(jackId);
   });
 
   test('5. Active-slot highlighting is independent between LT1 and LT2', async ({ page }) => {
     // Expand LT1 as well to check independence.
     await expandPanel(page, 1);
 
-    await fillAndTrigger(page, '#alt-2-name', 'Marco');
-    await fillAndTrigger(page, '#alt-2-info', 'Pilot');
+    await setLtEntry(page, 2, 'Marco', 'Pilot');
     await saveMemorySlot(page, 'alt-2-slot-2');
 
     // LT2 slot 2 should be highlighted.

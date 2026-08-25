@@ -4,17 +4,20 @@
  * LT2 uses the "two-person" component. The controller removes "is-hidden" from
  * #alt-2-right-person on mount so both L and R person fields are visible.
  *
- * 1. Enter left and right person data in the two-person panel.
+ * 1. Select a left and right library entry in LT2's two independent pickers
+ *    (CONTENT-LIBRARY-PLAN.md phase 4 — name/info per side are no longer
+ *    free-typed; see tests/17/18/19 for the library CRUD/sync/edit-in-place
+ *    behavior itself).
  * 2. Toggle the slot switch on.
  * 3. Verify both sides render correctly in the browser output.
  *    (Checked: the panel key is "two-person" and right-person section is visible.)
  * 4. Change style, size, margins, font, colors, logo, borders, and shadows.
  * 5. Verify each change is stored correctly.
- * 6. Use clean inputs and verify all fields reset correctly.
+ * 6. Use clean inputs and verify both pickers/fields reset correctly.
  */
 
 const { test, expect } = require('@playwright/test');
-const { openControlPanel, expandPanel, fillAndTrigger, BROWSER_SOURCE } = require('./helpers');
+const { openControlPanel, expandPanel, fillAndTrigger, setLtEntry, setLtRightEntry, BROWSER_SOURCE } = require('./helpers');
 
 async function openBrowserSource(page) {
   const source = await page.context().newPage();
@@ -24,10 +27,8 @@ async function openBrowserSource(page) {
 }
 
 async function enableLt2WithContent(page, leftName, leftInfo, rightName, rightInfo) {
-  await fillAndTrigger(page, '#alt-2-name', leftName);
-  await fillAndTrigger(page, '#alt-2-info', leftInfo);
-  await fillAndTrigger(page, '#alt-2-right-name', rightName);
-  await fillAndTrigger(page, '#alt-2-right-info', rightInfo);
+  await setLtEntry(page, 2, leftName, leftInfo);
+  await setLtRightEntry(page, 2, rightName, rightInfo);
   await page.locator('#lower-thirds-masterswitch').check({ force: true });
   await page.locator('#lower-thirds-switch2').check({ force: true });
 }
@@ -45,20 +46,20 @@ test.describe('Two-Person Slot', () => {
     ).not.toHaveClass(/is-hidden/);
   });
 
-  test('1b. Left person name and info accept input', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-2-name', 'Alice');
-    await fillAndTrigger(page, '#alt-2-info', 'Designer');
+  test('1b. Selecting a left entry populates the (derived, disabled) left name/info fields', async ({ page }) => {
+    await setLtEntry(page, 2, 'Alice', 'Designer');
 
     await expect(page.locator('#alt-2-name')).toHaveValue('Alice');
     await expect(page.locator('#alt-2-info')).toHaveValue('Designer');
+    await expect(page.locator('#alt-2-name')).toBeDisabled();
   });
 
-  test('1c. Right person name and info accept input', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-2-right-name', 'Bob');
-    await fillAndTrigger(page, '#alt-2-right-info', 'Developer');
+  test('1c. Selecting a right entry populates the (derived, disabled) right name/info fields', async ({ page }) => {
+    await setLtRightEntry(page, 2, 'Bob', 'Developer');
 
     await expect(page.locator('#alt-2-right-name')).toHaveValue('Bob');
     await expect(page.locator('#alt-2-right-info')).toHaveValue('Developer');
+    await expect(page.locator('#alt-2-right-name')).toBeDisabled();
   });
 
   test('1d. Both person values are reflected in browser output', async ({ page }) => {
@@ -80,6 +81,14 @@ test.describe('Two-Person Slot', () => {
       .toBe('Developer');
 
     await source.close();
+  });
+
+  test('1e. Picking the same entry for both sides is allowed', async ({ page }) => {
+    const entryId = await setLtEntry(page, 2, 'Alex', 'Host');
+    await page.selectOption('#alt-2-right-entry-picker', entryId);
+
+    await expect(page.locator('#alt-2-name')).toHaveValue('Alex');
+    await expect(page.locator('#alt-2-right-name')).toHaveValue('Alex');
   });
 
   test('2. Slot switch (LT2) can be toggled on and off', async ({ page }) => {
@@ -180,10 +189,8 @@ test.describe('Two-Person Slot', () => {
   test('4h. Alignment changes are reflected in browser output for LT2', async ({ page }) => {
     const source = await openBrowserSource(page);
 
-    await fillAndTrigger(page, '#alt-2-name', 'Alice');
-    await fillAndTrigger(page, '#alt-2-info', 'Designer');
-    await fillAndTrigger(page, '#alt-2-right-name', 'Bob');
-    await fillAndTrigger(page, '#alt-2-right-info', 'Developer');
+    await setLtEntry(page, 2, 'Alice', 'Designer');
+    await setLtRightEntry(page, 2, 'Bob', 'Developer');
     await page.locator('#lower-thirds-masterswitch').check({ force: true });
     await page.locator('#lower-thirds-switch2').check({ force: true });
 
@@ -204,14 +211,14 @@ test.describe('Two-Person Slot', () => {
     await source.close();
   });
 
-  test('6. Clean-inputs button clears both left and right fields', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-2-name', 'Alice');
-    await fillAndTrigger(page, '#alt-2-info', 'Designer');
-    await fillAndTrigger(page, '#alt-2-right-name', 'Bob');
-    await fillAndTrigger(page, '#alt-2-right-info', 'Developer');
+  test('6. Clean-inputs button clears both left and right pickers/fields', async ({ page }) => {
+    await setLtEntry(page, 2, 'Alice', 'Designer');
+    await setLtRightEntry(page, 2, 'Bob', 'Developer');
 
     await page.locator('#alt-2-clean-inputs').click();
 
+    await expect(page.locator('#alt-2-entry-picker')).toHaveValue('');
+    await expect(page.locator('#alt-2-right-entry-picker')).toHaveValue('');
     await expect(page.locator('#alt-2-name')).toHaveValue('');
     await expect(page.locator('#alt-2-info')).toHaveValue('');
     await expect(page.locator('#alt-2-right-name')).toHaveValue('');

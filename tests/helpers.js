@@ -170,6 +170,32 @@ async function setLtEntry(page, slotNum, name, info) {
   return entryId;
 }
 
+/**
+ * Same as setLtEntry(), but selects the *right*-side picker — two-person
+ * (phase 4) has an independent picker per side.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {2} slotNum
+ * @param {string} name
+ * @param {string} info
+ * @returns {Promise<string>} the created entry's id
+ */
+async function setLtRightEntry(page, slotNum, name, info) {
+  const entryId = await page.evaluate(({ name, info }) => {
+    const raw = localStorage.getItem('globals.library.entries');
+    const entries = raw ? JSON.parse(raw) : [];
+    const id = 'lib-test-' + Math.random().toString(36).slice(2, 10);
+    const now = Date.now();
+    entries.push({ id, type: 'person', name, info, createdAt: now, updatedAt: now });
+    localStorage.setItem('globals.library.entries', JSON.stringify(entries));
+    window.dispatchEvent(new CustomEvent('library:changed'));
+    return id;
+  }, { name, info });
+
+  await page.selectOption(`#alt-${slotNum}-right-entry-picker`, entryId);
+  return entryId;
+}
+
 /** Clear the given LT's selected library entry via its clear button. */
 async function clearLtEntry(page, slotNum) {
   await page.click(`#alt-${slotNum}-entry-clear`);
@@ -188,5 +214,6 @@ module.exports = {
   fillAndTrigger,
   getStoredValue,
   setLtEntry,
+  setLtRightEntry,
   clearLtEntry,
 };

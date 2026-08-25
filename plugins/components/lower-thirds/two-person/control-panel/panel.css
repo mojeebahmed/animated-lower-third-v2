@@ -92,6 +92,43 @@ label#alt-2-custom-times > .icon-btn.active {
   background-color: var(--main-color);
 }
 
+/* Name/info are now derived from each side's library entry picker, not
+   typed directly — dim them slightly so it reads as "display", not
+   "editable" (CONTENT-LIBRARY-PLAN.md phase 4). */
+input#alt-2-name.library-entry-display,
+input#alt-2-info.library-entry-display,
+input#alt-2-right-name.library-entry-display,
+input#alt-2-right-info.library-entry-display {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* LT2 Content Library entry pickers (one per side) */
+.library-picker-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+#alt-2-entry-picker,
+#alt-2-right-entry-picker {
+  flex: 1;
+  min-width: 0;
+}
+/* Id selectors needed: ".panel button { width: 100% }" (specificity 0,1,1)
+   otherwise beats a plain class rule (0,1,0) — same fix as the Library
+   section's own add/save button and LT1's picker. */
+#alt-2-entry-clear,
+#alt-2-right-entry-clear {
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* LT2 Input fields (Left person) */
 input#alt-2-name, input#alt-2-info {
     float: left;

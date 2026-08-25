@@ -17,6 +17,7 @@ const {
   expandPanel,
   fillAndTrigger,
   setLtEntry,
+  setLtRightEntry,
   saveMemorySlot,
 } = require('./helpers');
 
@@ -59,10 +60,8 @@ test.describe('Persistence', () => {
     await openControlPanel(page);
     await expandPanel(page, 2);
 
-    await fillAndTrigger(page, '#alt-2-name', 'Left Persist');
-    await fillAndTrigger(page, '#alt-2-info', 'Left Info');
-    await fillAndTrigger(page, '#alt-2-right-name', 'Right Persist');
-    await fillAndTrigger(page, '#alt-2-right-info', 'Right Info');
+    const leftId = await setLtEntry(page, 2, 'Left Persist', 'Left Info');
+    const rightId = await setLtRightEntry(page, 2, 'Right Persist', 'Right Info');
     await page.locator('#lower-thirds-switch2').check({ force: true });
     await page.evaluate(() => {
       const el = document.getElementById('alt-2-shadows');
@@ -73,6 +72,8 @@ test.describe('Persistence', () => {
     await waitForPanels(page);
     await expandPanel(page, 2);
 
+    await expect(page.locator('#alt-2-entry-picker')).toHaveValue(leftId);
+    await expect(page.locator('#alt-2-right-entry-picker')).toHaveValue(rightId);
     await expect(page.locator('#alt-2-name')).toHaveValue('Left Persist');
     await expect(page.locator('#alt-2-info')).toHaveValue('Left Info');
     await expect(page.locator('#alt-2-right-name')).toHaveValue('Right Persist');

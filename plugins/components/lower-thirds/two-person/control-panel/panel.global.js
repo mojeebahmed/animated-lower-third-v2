@@ -175,7 +175,15 @@
 								<img id="alt-2-logo-preview" class="logo-storable alt-logo-preview" >
 							</div>
 							<div class="textfields-container">
-								<input class="storable" type="text" id="alt-2-name" placeholder="Left Name" tabindex="4">
+								<div class="library-picker-row">
+									<select class="storable library-entry-picker" id="alt-2-entry-picker" tabindex="4">
+										<option value="">— Select —</option>
+									</select>
+									<button type="button" class="library-entry-clear" id="alt-2-entry-clear" title="Clear selection">
+										<div class="icon icon-cross"></div>
+									</button>
+								</div>
+								<input type="text" id="alt-2-name" class="library-entry-display" placeholder="Name" disabled>
 								<div id="alt-2-name-appearance">
 									<label class="config-btn small">
 										<input class="checkbox-storable" type="checkbox" id="alt-2-name-transform" checked>
@@ -187,7 +195,7 @@
 									</label>
 									<input class="storable" id="alt-2-name-color" data-jscolor="{width:100, padding:5, borderRadius:3, borderWidth:0, controlBorderWidth:0, backgroundColor:'#1f1e1f', position:'right', shadow:true, previewSize:60}" value="">
 								</div>
-								<input class="storable" type="text" id="alt-2-info" placeholder="Left Info" tabindex="5">
+								<input type="text" id="alt-2-info" class="library-entry-display" placeholder="Info" disabled>
 								<div id="alt-2-info-appearance">
 									<label class="config-btn small">
 										<input class="checkbox-storable" type="checkbox" id="alt-2-info-transform">
@@ -208,7 +216,15 @@
 								<img id="alt-2-right-logo-preview" class="logo-storable alt-logo-preview" >
 							</div>
 							<div class="textfields-container">
-								<input class="storable" type="text" id="alt-2-right-name" placeholder="Right Name" tabindex="6">
+								<div class="library-picker-row">
+									<select class="storable library-entry-picker" id="alt-2-right-entry-picker" tabindex="6">
+										<option value="">— Select —</option>
+									</select>
+									<button type="button" class="library-entry-clear" id="alt-2-right-entry-clear" title="Clear selection">
+										<div class="icon icon-cross"></div>
+									</button>
+								</div>
+								<input type="text" id="alt-2-right-name" class="library-entry-display" placeholder="Name" disabled>
 								<div id="alt-2-right-name-appearance" class="right-text-appearance">
 									<label class="config-btn small">
 										<input class="checkbox-storable" type="checkbox" id="alt-2-right-name-transform" checked>
@@ -220,7 +236,7 @@
 									</label>
 									<input class="storable" id="alt-2-right-name-color" data-jscolor="{width:100, padding:5, borderRadius:3, borderWidth:0, controlBorderWidth:0, backgroundColor:'#1f1e1f', position:'right', shadow:true, previewSize:60}" value="">
 								</div>
-								<input class="storable" type="text" id="alt-2-right-info" placeholder="Right Info" tabindex="7">
+								<input type="text" id="alt-2-right-info" class="library-entry-display" placeholder="Info" disabled>
 								<div id="alt-2-right-info-appearance" class="right-text-appearance">
 									<label class="config-btn small">
 										<input class="checkbox-storable" type="checkbox" id="alt-2-right-info-transform">
@@ -239,16 +255,16 @@
 					<div class="panel-bottom">
 						<div id="alt-2-clean-inputs" class="clean"><div class="icon icon-cross"></div></div>
 						<ul id="alt-2-memory-slots">
-							<li id="alt-2-slot-1"><div class="slot-number">1</div><div class="slot-storable stored-name" id="alt-2-name-1"></div><div class="slot-storable stored-info" id="alt-2-info-1"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-1"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-1"></div></li>
-							<li id="alt-2-slot-2"><div class="slot-number">2</div><div class="slot-storable stored-name" id="alt-2-name-2"></div><div class="slot-storable stored-info" id="alt-2-info-2"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-2"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-2"></div></li>
-							<li id="alt-2-slot-3"><div class="slot-number">3</div><div class="slot-storable stored-name" id="alt-2-name-3"></div><div class="slot-storable stored-info" id="alt-2-info-3"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-3"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-3"></div></li>
-							<li id="alt-2-slot-4"><div class="slot-number">4</div><div class="slot-storable stored-name" id="alt-2-name-4"></div><div class="slot-storable stored-info" id="alt-2-info-4"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-4"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-4"></div></li>
-							<li id="alt-2-slot-5"><div class="slot-number">5</div><div class="slot-storable stored-name" id="alt-2-name-5"></div><div class="slot-storable stored-info" id="alt-2-info-5"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-5"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-5"></div></li>
-							<li id="alt-2-slot-6"><div class="slot-number">6</div><div class="slot-storable stored-name" id="alt-2-name-6"></div><div class="slot-storable stored-info" id="alt-2-info-6"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-6"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-6"></div></li>
-							<li id="alt-2-slot-7"><div class="slot-number">7</div><div class="slot-storable stored-name" id="alt-2-name-7"></div><div class="slot-storable stored-info" id="alt-2-info-7"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-7"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-7"></div></li>
-							<li id="alt-2-slot-8"><div class="slot-number">8</div><div class="slot-storable stored-name" id="alt-2-name-8"></div><div class="slot-storable stored-info" id="alt-2-info-8"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-8"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-8"></div></li>
-							<li id="alt-2-slot-9"><div class="slot-number">9</div><div class="slot-storable stored-name" id="alt-2-name-9"></div><div class="slot-storable stored-info" id="alt-2-info-9"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-9"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-9"></div></li>
-							<li id="alt-2-slot-10"><div class="slot-number">10</div><div class="slot-storable stored-name" id="alt-2-name-10"></div><div class="slot-storable stored-info" id="alt-2-info-10"></div><div class="slot-storable stored-right-name" id="alt-2-right-name-10"></div><div class="slot-storable stored-right-info" id="alt-2-right-info-10"></div></li>
+							<li id="alt-2-slot-1"><div class="slot-number">1</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-1"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-1"></div></li>
+							<li id="alt-2-slot-2"><div class="slot-number">2</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-2"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-2"></div></li>
+							<li id="alt-2-slot-3"><div class="slot-number">3</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-3"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-3"></div></li>
+							<li id="alt-2-slot-4"><div class="slot-number">4</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-4"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-4"></div></li>
+							<li id="alt-2-slot-5"><div class="slot-number">5</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-5"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-5"></div></li>
+							<li id="alt-2-slot-6"><div class="slot-number">6</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-6"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-6"></div></li>
+							<li id="alt-2-slot-7"><div class="slot-number">7</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-7"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-7"></div></li>
+							<li id="alt-2-slot-8"><div class="slot-number">8</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-8"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-8"></div></li>
+							<li id="alt-2-slot-9"><div class="slot-number">9</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-9"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-9"></div></li>
+							<li id="alt-2-slot-10"><div class="slot-number">10</div><div class="slot-storable stored-left-entry-id" id="alt-2-left-entry-id-10"></div><div class="slot-storable stored-right-entry-id" id="alt-2-right-entry-id-10"></div></li>
 						</ul>
 						<div class="time-bar">
 							<div id="alt-2-active-time-monitor">0</div>
@@ -300,6 +316,15 @@
 			var alignCenterInput;
 			var alignLeftInput;
 			var slotSwitch;
+			// Tracks which memory slot (if any) the pickers' current selections are
+			// "bound" to — set when a slot is loaded or saved into, cleared only
+			// when a different slot is loaded/saved into, or both sides are empty.
+			// While bound, further changes to either picker (a new selection,
+			// "— Select —", or its clear button) write back into that same slot's
+			// corresponding side instead of just changing what's showing — this is
+			// what makes an existing memory slot editable. See the single-person
+			// component (phase 3) for the non-paired version of this.
+			var activeSlotEl = null;
 			var updateBusState = { bus: null };
 			var slotStatusState = { activeIsOn: false, inactiveIsOn: false };
 			var jumpNextArmed = false;
@@ -463,6 +488,18 @@
 			}
 
 			function clearPanelInputs() {
+				// Name/info (both sides) are now derived from their entry pickers,
+				// not directly editable — clearing means clearing both pickers'
+				// selections, whose own "change" handlers (bound in
+				// bindMemorySlotsLocal) then blank the display fields.
+				var leftPickerEl = queryBySuffix("-entry-picker");
+				var rightPickerEl = queryBySuffix("-right-entry-picker");
+				[leftPickerEl, rightPickerEl].forEach(function (pickerEl) {
+					if (pickerEl) {
+						pickerEl.value = "";
+						pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+					}
+				});
 				if (typeof modularUtils.clearPanelInputs === "function") {
 					modularUtils.clearPanelInputs({
 						nameInput: queryBySuffix("-name"),
@@ -694,30 +731,100 @@
 				} catch (_relayErr2) {}
 			}
 
-			function checkSlotsLocal() {
-				var memorySlots = queryBySuffix("-memory-slots");
-				var nameInput = queryBySuffix("-name");
-				var infoInput = queryBySuffix("-info");
-				var rightNameInput = queryBySuffix("-right-name");
-				var rightInfoInput = queryBySuffix("-right-info");
+			// ── Content Library integration (CONTENT-LIBRARY-PLAN.md, phase 4) ─────
+			// Two-person's name/info (both sides) are no longer free-typed: each
+			// side has its own -entry-picker (a <select class="storable"> whose
+			// persisted value is a library entryId), with -name/-info (and the
+			// right-side equivalents) as derived, disabled display fields. Each of
+			// the 10 memory slots stores one entryId per side
+			// (.stored-left-entry-id / .stored-right-entry-id) instead of four
+			// independently-snapshotted text fields. Picking the same entry for
+			// both sides is allowed — no uniqueness is enforced.
+			function escapeHtmlLocal(str) {
+				return String(str || "")
+					.replace(/&/g, "&amp;")
+					.replace(/</g, "&lt;")
+					.replace(/>/g, "&gt;")
+					.replace(/"/g, "&quot;");
+			}
 
-				if (!memorySlots || !nameInput || !infoInput) {
+			function getLibraryEntries() {
+				return (window.ControlPanelLibrary && typeof window.ControlPanelLibrary.readEntries === "function")
+					? window.ControlPanelLibrary.readEntries()
+					: [];
+			}
+
+			function findLibraryEntry(entryId) {
+				if (!entryId) {
+					return null;
+				}
+				var entries = getLibraryEntries();
+				for (var i = 0; i < entries.length; i++) {
+					if (entries[i] && entries[i].id === entryId) {
+						return entries[i];
+					}
+				}
+				return null;
+			}
+
+			function populateEntryPicker(suffix) {
+				var pickerEl = queryBySuffix(suffix);
+				var entries;
+				var currentValue;
+				var html;
+
+				if (!pickerEl) {
 					return;
 				}
 
-				Array.prototype.forEach.call(memorySlots.querySelectorAll("li"), function (slotEl) {
-					var state = typeof modularUtils.getMemorySlotState === "function"
-						? modularUtils.getMemorySlotState(slotEl)
-						: { slotNumber: 0, name: "", info: "", rightName: "", rightInfo: "", empty: true };
-					var matches = typeof modularUtils.memorySlotMatches === "function" ? modularUtils.memorySlotMatches({
-						name: nameInput.value,
-						info: infoInput.value,
-						rightName: rightNameInput ? rightNameInput.value : "",
-						rightInfo: rightInfoInput ? rightInfoInput.value : "",
-						hasRightFields: !!(rightNameInput && rightInfoInput)
-					}, state) : false;
+				currentValue = pickerEl.value;
+				entries = getLibraryEntries();
+				html = '<option value="">— Select —</option>';
+				entries.forEach(function (entry) {
+					var label = escapeHtmlLocal(entry.name) + (entry.info ? " — " + escapeHtmlLocal(entry.info) : "");
+					html += '<option value="' + escapeHtmlLocal(entry.id) + '">' + label + '</option>';
+				});
+				pickerEl.innerHTML = html;
+				// A stale value (its entry was deleted) simply won't match any
+				// <option>, so the select falls back to "" — the corresponding
+				// side then renders nothing, per CONTENT-LIBRARY-PLAN.md's
+				// deleted-entry rule.
+				pickerEl.value = currentValue;
+			}
 
-					slotEl.classList.toggle("stored", !state.empty);
+			function applyEntryToDisplay(pickerSuffix, nameSuffix, infoSuffix) {
+				var pickerEl = queryBySuffix(pickerSuffix);
+				var nameDisplay = queryBySuffix(nameSuffix);
+				var infoDisplay = queryBySuffix(infoSuffix);
+				var entry = pickerEl ? findLibraryEntry(pickerEl.value) : null;
+
+				if (nameDisplay) { nameDisplay.value = entry ? entry.name : ""; }
+				if (infoDisplay) { infoDisplay.value = entry ? entry.info : ""; }
+			}
+
+			function checkSlotsLocal() {
+				var memorySlots = queryBySuffix("-memory-slots");
+				var leftPickerEl = queryBySuffix("-entry-picker");
+				var rightPickerEl = queryBySuffix("-right-entry-picker");
+				var currentLeftId;
+				var currentRightId;
+
+				if (!memorySlots || !leftPickerEl) {
+					return;
+				}
+
+				currentLeftId = leftPickerEl.value || "";
+				currentRightId = rightPickerEl ? (rightPickerEl.value || "") : "";
+
+				Array.prototype.forEach.call(memorySlots.querySelectorAll("li"), function (slotEl) {
+					var storedLeft = slotEl.querySelector(".stored-left-entry-id");
+					var storedRight = slotEl.querySelector(".stored-right-entry-id");
+					var leftId = storedLeft ? (storedLeft.textContent || "") : "";
+					var rightId = storedRight ? (storedRight.textContent || "") : "";
+					var empty = !leftId && !rightId;
+					var matches = !empty && leftId === currentLeftId && rightId === currentRightId;
+
+					slotEl.classList.toggle("stored", !empty);
 					slotEl.classList.remove("next-to-load");
 					slotEl.classList.toggle("active-slot", matches);
 				});
@@ -725,10 +832,8 @@
 
 			function bindMemorySlotsLocal() {
 				var memorySlots = queryBySuffix("-memory-slots");
-				var nameInput = queryBySuffix("-name");
-				var infoInput = queryBySuffix("-info");
-				var rightNameInput = queryBySuffix("-right-name");
-				var rightInfoInput = queryBySuffix("-right-info");
+				var leftPickerEl = queryBySuffix("-entry-picker");
+				var rightPickerEl = queryBySuffix("-right-entry-picker");
 				var slotDeletedLocal = false;
 
 				function persistSlotValues(slotEl) {
@@ -743,36 +848,49 @@
 					});
 				}
 
-				if (!memorySlots || !nameInput || !infoInput) {
+				function selectEntryInPicker(pickerEl, entryId) {
+					pickerEl.value = entryId || "";
+					pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+				}
+
+				function unbindIfBothEmpty() {
+					if (activeSlotEl && !leftPickerEl.value && (!rightPickerEl || !rightPickerEl.value)) {
+						activeSlotEl = null;
+					}
+				}
+
+				if (!memorySlots || !leftPickerEl) {
 					return;
 				}
 
 				Array.prototype.forEach.call(memorySlots.querySelectorAll("li"), function (slotEl) {
 					var holdTimer;
 					bind(slotEl, "mousedown", function () {
-						var storedName = slotEl.querySelector(".stored-name");
-						var storedInfo = slotEl.querySelector(".stored-info");
-						var storedRightName = slotEl.querySelector(".stored-right-name");
-						var storedRightInfo = slotEl.querySelector(".stored-right-info");
+						var wasActive = slotEl === activeSlotEl;
 
 						clearTimeout(holdTimer);
 						holdTimer = setTimeout(function () {
+							var storedLeft = slotEl.querySelector(".stored-left-entry-id");
+							var storedRight = slotEl.querySelector(".stored-right-entry-id");
 							slotEl.classList.add("delete");
-							if (storedName) { storedName.textContent = ""; }
-							if (storedInfo) { storedInfo.textContent = ""; }
-							if (storedRightName) { storedRightName.textContent = ""; }
-							if (storedRightInfo) { storedRightInfo.textContent = ""; }
+							if (storedLeft) { storedLeft.textContent = ""; }
+							if (storedRight) { storedRight.textContent = ""; }
 							persistSlotValues(slotEl);
 							checkSlotsLocal();
 							slotDeletedLocal = true;
+							// Clearing the slot that's currently bound to the LT also
+							// clears the LT itself, not just the shortcut.
+							if (wasActive) {
+								selectEntryInPicker(leftPickerEl, "");
+								if (rightPickerEl) { selectEntryInPicker(rightPickerEl, ""); }
+								activeSlotEl = null;
+							}
 						}, 600);
 					});
 
 					bind(slotEl, "mouseup", function () {
-						var storedName = slotEl.querySelector(".stored-name");
-						var storedInfo = slotEl.querySelector(".stored-info");
-						var storedRightName = slotEl.querySelector(".stored-right-name");
-						var storedRightInfo = slotEl.querySelector(".stored-right-info");
+						var storedLeft = slotEl.querySelector(".stored-left-entry-id");
+						var storedRight = slotEl.querySelector(".stored-right-entry-id");
 
 						clearTimeout(holdTimer);
 						slotEl.classList.remove("delete");
@@ -782,30 +900,25 @@
 							return;
 						}
 
-						if (storedName && storedInfo && !storedName.textContent && !storedInfo.textContent) {
-							var nv = nameInput.value;
-							var iv = infoInput.value;
-							var rnv = rightNameInput ? rightNameInput.value : "";
-							var riv = rightInfoInput ? rightInfoInput.value : "";
-
-							if ((nv && iv) || (rnv && riv)) {
-								storedName.textContent = nv;
-								storedInfo.textContent = iv;
-								if (storedRightName) { storedRightName.textContent = rnv; }
-								if (storedRightInfo) { storedRightInfo.textContent = riv; }
+						if (storedLeft && storedRight && !storedLeft.textContent && !storedRight.textContent) {
+							// Empty slot: save whichever entries are currently selected,
+							// and bind this slot so further picker changes edit it.
+							if (leftPickerEl.value || (rightPickerEl && rightPickerEl.value)) {
+								storedLeft.textContent = leftPickerEl.value || "";
+								storedRight.textContent = rightPickerEl ? (rightPickerEl.value || "") : "";
 								persistSlotValues(slotEl);
+								activeSlotEl = slotEl;
 								checkSlotsLocal();
 							}
 							return;
 						}
 
-						if (storedName) { $(nameInput).val(storedName.textContent || "").change(); }
-						if (storedInfo) { $(infoInput).val(storedInfo.textContent || "").change(); }
-						if (rightNameInput && storedRightName) { $(rightNameInput).val(storedRightName.textContent || "").change(); }
-						if (rightInfoInput && storedRightInfo) { $(rightInfoInput).val(storedRightInfo.textContent || "").change(); }
-						// Belt-and-suspenders: dispatch a native input event so the container's
-						// scheduleEmitSlotUpdate listener fires in all environments.
-						if (nameInput) { nameInput.dispatchEvent(new Event("input", { bubbles: true })); }
+						// Filled slot: load it — select these entries in both pickers
+						// (loads immediately, no separate "apply" step) and bind this
+						// slot so further picker changes edit/clear it in place.
+						activeSlotEl = slotEl;
+						if (storedLeft) { selectEntryInPicker(leftPickerEl, storedLeft.textContent || ""); }
+						if (storedRight && rightPickerEl) { selectEntryInPicker(rightPickerEl, storedRight.textContent || ""); }
 						if (typeof modularUtils.maybeAutotrigger === "function") {
 							modularUtils.maybeAutotrigger(slotSwitch, queryBySuffix("-autotrigger"));
 						}
@@ -818,55 +931,99 @@
 					});
 				});
 
-				bind(nameInput, "input", checkSlotsLocal);
-				bind(infoInput, "input", checkSlotsLocal);
-				if (rightNameInput) { bind(rightNameInput, "input", checkSlotsLocal); }
-				if (rightInfoInput) { bind(rightInfoInput, "input", checkSlotsLocal); }
+				bind(leftPickerEl, "change", function () {
+					applyEntryToDisplay("-entry-picker", "-name", "-info");
+					if (activeSlotEl) {
+						var boundEntry = activeSlotEl.querySelector(".stored-left-entry-id");
+						if (boundEntry) {
+							boundEntry.textContent = leftPickerEl.value || "";
+							persistSlotValues(activeSlotEl);
+						}
+						unbindIfBothEmpty();
+					}
+					checkSlotsLocal();
+				});
+				if (rightPickerEl) {
+					bind(rightPickerEl, "change", function () {
+						applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info");
+						if (activeSlotEl) {
+							var boundEntry = activeSlotEl.querySelector(".stored-right-entry-id");
+							if (boundEntry) {
+								boundEntry.textContent = rightPickerEl.value || "";
+								persistSlotValues(activeSlotEl);
+							}
+							unbindIfBothEmpty();
+						}
+						checkSlotsLocal();
+					});
+				}
 				checkSlotsLocal();
 			}
 
 			function loadMemorySlotFromElement(slotEl) {
-				var nameInput = queryBySuffix("-name");
-				var infoInput = queryBySuffix("-info");
-				var rightNameInput = queryBySuffix("-right-name");
-				var rightInfoInput = queryBySuffix("-right-info");
-				var state = typeof modularUtils.getMemorySlotState === "function"
-					? modularUtils.getMemorySlotState(slotEl)
-					: { slotNumber: 0, name: "", info: "", rightName: "", rightInfo: "", empty: true };
+				var leftPickerEl = queryBySuffix("-entry-picker");
+				var rightPickerEl = queryBySuffix("-right-entry-picker");
+				var storedLeft = slotEl ? slotEl.querySelector(".stored-left-entry-id") : null;
+				var storedRight = slotEl ? slotEl.querySelector(".stored-right-entry-id") : null;
 
-				if (nameInput) { $(nameInput).val(state.name || "").change(); }
-				if (infoInput) { $(infoInput).val(state.info || "").change(); }
-				if (rightNameInput) { $(rightNameInput).val(state.rightName || "").change(); }
-				if (rightInfoInput) { $(rightInfoInput).val(state.rightInfo || "").change(); }
+				if (!leftPickerEl) {
+					return;
+				}
+				// Bind this slot before dispatching "change" so each picker's own
+				// change handler (which writes back into activeSlotEl) targets the
+				// right slot — here that's a harmless no-op write of the same value
+				// back into the slot it just came from.
+				activeSlotEl = slotEl;
+				leftPickerEl.value = storedLeft ? (storedLeft.textContent || "") : "";
+				leftPickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+				if (rightPickerEl) {
+					rightPickerEl.value = storedRight ? (storedRight.textContent || "") : "";
+					rightPickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+				}
 				checkSlotsLocal();
 			}
 
 			function jumpNextSlotLocal() {
 				var memorySlots = queryBySuffix("-memory-slots");
-				var nameInput = queryBySuffix("-name");
-				var infoInput = queryBySuffix("-info");
-				var rightNameInput = queryBySuffix("-right-name");
-				var rightInfoInput = queryBySuffix("-right-info");
-				var toLoad;
+				var leftPickerEl = queryBySuffix("-entry-picker");
+				var slots;
+				var currentLeftId;
+				var currentRightId;
+				var rightPickerEl = queryBySuffix("-right-entry-picker");
+				var i;
+				var currentIndex = -1;
+				var nextIndex;
+				var storedLeft;
+				var storedRight;
 
-				if (!memorySlots || !nameInput || !infoInput) {
+				if (!memorySlots || !leftPickerEl) {
 					return;
 				}
 
-				toLoad = typeof modularUtils.findNextMemorySlotNumber === "function"
-					? modularUtils.findNextMemorySlotNumber(memorySlots ? memorySlots.querySelectorAll("li") : [], {
-					name: nameInput.value,
-					info: infoInput.value,
-					rightName: rightNameInput ? rightNameInput.value : "",
-					rightInfo: rightInfoInput ? rightInfoInput.value : "",
-					hasRightFields: !!(rightNameInput && rightInfoInput)
-				})
-					: 0;
+				slots = memorySlots.querySelectorAll("li");
+				currentLeftId = leftPickerEl.value || "";
+				currentRightId = rightPickerEl ? (rightPickerEl.value || "") : "";
 
-				if (toLoad > 0) {
-					var target = memorySlots.querySelector("li:nth-child(" + toLoad + ")");
-					if (target) {
-						loadMemorySlotFromElement(target);
+				// Find the slot matching what's currently on the LT, then advance to
+				// the next non-empty slot after it (wrapping around), mirroring the
+				// old name/info-based findNextMemorySlotNumber but keyed on entryId.
+				for (i = 0; i < slots.length; i++) {
+					storedLeft = slots[i].querySelector(".stored-left-entry-id");
+					storedRight = slots[i].querySelector(".stored-right-entry-id");
+					if ((storedLeft && storedLeft.textContent === currentLeftId) &&
+							(!storedRight || storedRight.textContent === currentRightId)) {
+						currentIndex = i;
+						break;
+					}
+				}
+
+				for (i = 1; i <= slots.length; i++) {
+					nextIndex = (currentIndex + i) % slots.length;
+					storedLeft = slots[nextIndex].querySelector(".stored-left-entry-id");
+					storedRight = slots[nextIndex].querySelector(".stored-right-entry-id");
+					if ((storedLeft && storedLeft.textContent) || (storedRight && storedRight.textContent)) {
+						loadMemorySlotFromElement(slots[nextIndex]);
+						return;
 					}
 				}
 			}
@@ -1059,12 +1216,46 @@
 					}
 				});
 
+				// Populate both entry pickers' <option>s before restoring storable
+				// values below, so each persisted entryId has a matching <option>
+				// to select when it's restored.
+				populateEntryPicker("-entry-picker");
+				populateEntryPicker("-right-entry-picker");
+
 				// Restore all storable inputs (name, info, colours, switches, times, etc.)
 				// from localStorage. This replaces the legacy loadData() call (see the
 				// now-removed control-panel-modular.global.js).
 				if (typeof modularUtils.loadStorableData === "function") {
 					modularUtils.loadStorableData(container, modularUtils);
 				}
+
+				// Sync the derived name/info display fields to whichever entries
+				// were just restored into the pickers.
+				applyEntryToDisplay("-entry-picker", "-name", "-info");
+				applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info");
+
+				// Re-populate both pickers and re-sync their displays whenever the
+				// library changes (add/edit/delete) anywhere on this page.
+				bind(window, "library:changed", function () {
+					populateEntryPicker("-entry-picker");
+					populateEntryPicker("-right-entry-picker");
+					applyEntryToDisplay("-entry-picker", "-name", "-info");
+					applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info");
+					checkSlotsLocal();
+				});
+
+				bind(queryBySuffix("-entry-clear"), "click", function () {
+					var pickerEl = queryBySuffix("-entry-picker");
+					if (!pickerEl) { return; }
+					pickerEl.value = "";
+					pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+				});
+				bind(queryBySuffix("-right-entry-clear"), "click", function () {
+					var pickerEl = queryBySuffix("-right-entry-picker");
+					if (!pickerEl) { return; }
+					pickerEl.value = "";
+					pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+				});
 
 				// Bind delegated save handlers so every storable input persists on change.
 				if (typeof modularUtils.bindStorableSave === "function") {
