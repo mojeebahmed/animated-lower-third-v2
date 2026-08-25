@@ -286,6 +286,13 @@
 			var alignCenterInput;
 			var alignLeftInput;
 			var slotSwitch;
+			// Tracks which memory slot (if any) the picker's current selection is
+			// "bound" to — set when a slot is loaded or saved into, cleared only
+			// when a different slot is loaded/saved. While bound, further changes
+			// to the picker (a new selection, "— Select —", or the clear button)
+			// write back into this same slot instead of just changing what's
+			// showing — this is what makes an existing memory slot editable.
+			var activeSlotEl = null;
 			var updateBusState = { bus: null };
 			var slotStatusState = { activeIsOn: false, inactiveIsOn: false };
 			var jumpNextArmed = false;
@@ -783,7 +790,7 @@
 					var holdTimer;
 					bind(slotEl, "mousedown", function () {
 						var storedEntry = slotEl.querySelector(".stored-entry-id");
-						var wasActive = !!storedEntry && !!storedEntry.textContent && storedEntry.textContent === pickerEl.value;
+						var wasActive = slotEl === activeSlotEl;
 
 						clearTimeout(holdTimer);
 						holdTimer = setTimeout(function () {
@@ -792,7 +799,7 @@
 							persistSlotValues(slotEl);
 							checkSlotsLocal();
 							slotDeletedLocal = true;
-							// Clearing the slot that's currently active on the LT also
+							// Clearing the slot that's currently bound to the LT also
 							// clears the LT itself, not just the shortcut.
 							if (wasActive) {
 								selectEntryInPicker("");
@@ -812,17 +819,23 @@
 						}
 
 						if (storedEntry && !storedEntry.textContent) {
-							// Empty slot: save whichever entry is currently selected.
+							// Empty slot: save whichever entry is currently selected, and
+							// bind this slot so further picker changes edit it in place.
 							if (pickerEl.value) {
 								storedEntry.textContent = pickerEl.value;
 								persistSlotValues(slotEl);
+								activeSlotEl = slotEl;
 								checkSlotsLocal();
 							}
 							return;
 						}
 
-						// Filled slot: load it — select this entry in the picker, which
-						// loads as soon as it's picked (no separate "apply" step).
+						// Filled slot: load it — select this entry in the picker (loads
+						// immediately, no separate "apply" step) and bind this slot so
+						// further picker changes — a new selection, "— Select —", or the
+						// clear button — edit/clear it in place instead of just changing
+						// what's showing.
+						activeSlotEl = slotEl;
 						if (storedEntry) {
 							selectEntryInPicker(storedEntry.textContent || "");
 						}
@@ -840,6 +853,19 @@
 
 				bind(pickerEl, "change", function () {
 					applyEntryToDisplay(pickerEl.value);
+					if (activeSlotEl) {
+						var boundEntry = activeSlotEl.querySelector(".stored-entry-id");
+						if (boundEntry) {
+							boundEntry.textContent = pickerEl.value || "";
+							persistSlotValues(activeSlotEl);
+						}
+						// Clearing the selection also unbinds — otherwise the next,
+						// unrelated pick would silently write back into a slot the
+						// operator just emptied and likely considers "done with".
+						if (!pickerEl.value) {
+							activeSlotEl = null;
+						}
+					}
 					checkSlotsLocal();
 				});
 				checkSlotsLocal();
@@ -852,6 +878,11 @@
 				if (!pickerEl) {
 					return;
 				}
+				// Bind this slot before dispatching "change" so the picker's own
+				// change handler (which writes back into activeSlotEl) targets the
+				// right slot — here that's a harmless no-op write of the same value
+				// back into the slot it just came from.
+				activeSlotEl = slotEl;
 				pickerEl.value = storedEntry ? (storedEntry.textContent || "") : "";
 				pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
 				checkSlotsLocal();

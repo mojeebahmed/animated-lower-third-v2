@@ -82,8 +82,16 @@ test.describe('Memory Slots – LT1', () => {
     await setLtEntry(page, 1, 'Dave', 'Director');
     await saveMemorySlot(page, 'alt-1-slot-1');
 
-    // Clear the selection manually.
-    await page.click('#alt-1-entry-clear');
+    // Slot 1 is now "bound" (see CONTENT-LIBRARY-PLAN.md phase 3's
+    // edit-in-place rule) — the very next picker selection would edit slot 1
+    // in place, not just change what's showing. Re-save the *same* still-
+    // selected entry into a scratch slot first (a plain mousedown/mouseup,
+    // no picker selection involved) to rebind there before picking something
+    // else, so slot 1 is left untouched — this is what actually exercises
+    // "slot 1 kept its own content independent of whatever the picker shows
+    // now", rather than accidentally proving the opposite.
+    await saveMemorySlot(page, 'alt-1-slot-10');
+    await setLtEntry(page, 1, 'Erin', 'Editor');
 
     // Load from slot 1.
     await loadMemorySlot(page, 'alt-1-slot-1');
@@ -105,7 +113,10 @@ test.describe('Memory Slots – LT1', () => {
     // Save Alice/Engineer to slot 1.
     await saveMemorySlot(page, 'alt-1-slot-1');
 
-    // Change to different content.
+    // Rebind to a scratch slot before picking something else (see the
+    // comment in test 3 above — this is what avoids overwriting slot 1
+    // while it's still bound).
+    await saveMemorySlot(page, 'alt-1-slot-10');
     await setLtEntry(page, 1, 'Bob', 'Designer');
 
     // Load Alice/Engineer from slot 1.

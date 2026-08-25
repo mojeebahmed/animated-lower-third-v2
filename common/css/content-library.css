@@ -91,11 +91,22 @@
 
 .library-form-row {
   display: flex;
+  align-items: flex-start;
   gap: 4px;
   margin-top: 8px;
 }
-.library-input {
+/* Name and info stack on two lines, not side by side — an entry renders as
+   two lines on the LT (name, then info), so the add/edit form should look
+   like that rather than implying they're one row of unrelated fields. */
+.library-form-fields {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.library-input {
+  width: 100%;
   min-width: 0;
 }
 /* IDs, not classes: ".panel button" (specificity 0,1,1) otherwise beats a

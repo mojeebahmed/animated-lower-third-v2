@@ -203,9 +203,14 @@ test.describe('Timing And Status', () => {
   // ── Autoload slot-advance (unit-level check) ───────────────────────────────
 
   test('5. Autoload: advancing to next slot works when inactiveIsOn fires', async ({ page }) => {
-    // Setup: save two slots and enable autoload.
+    // Setup: save two slots and enable autoload. Saving into a slot binds it
+    // (CONTENT-LIBRARY-PLAN.md phase 3's edit-in-place rule) — rebind to slot
+    // 2 with the *same* still-selected entry (a plain save, no new picker
+    // selection) before picking "Second", so slot 1 doesn't get silently
+    // overwritten with "Second" too.
     await setLtEntry(page, 1, 'First', 'Slot');
     await saveMemorySlot(page, 'alt-1-slot-1');
+    await saveMemorySlot(page, 'alt-1-slot-2');
 
     await setLtEntry(page, 1, 'Second', 'Slot');
     await saveMemorySlot(page, 'alt-1-slot-2');
