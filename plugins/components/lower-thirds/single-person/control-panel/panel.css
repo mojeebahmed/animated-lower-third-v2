@@ -119,6 +119,8 @@ input#alt-1-info.library-entry-display {
 /* Id selector needed: ".panel button { width: 100% }" (specificity 0,1,1)
    otherwise beats a plain class rule (0,1,0) — same fix as the Library
    section's own add/save button. */
+#alt-1-entry-add,
+#alt-1-entry-edit,
 #alt-1-entry-clear {
   flex-shrink: 0;
   width: 23px;
@@ -128,6 +130,9 @@ input#alt-1-info.library-entry-display {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#alt-1-entry-edit.hide {
+  display: none;
 }
 #alt-1-name-appearance, #alt-1-info-appearance {
     float: right;

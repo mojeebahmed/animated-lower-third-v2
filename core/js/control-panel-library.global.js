@@ -36,6 +36,46 @@
     return "lib-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
   }
 
+  // Phase 5 (CONTENT-LIBRARY-PLAN.md): lets an LT's inline "edit selected
+  // entry" affordance update a library entry directly, without going through
+  // this module's own add/edit form. Returns false if the id no longer
+  // exists (e.g. it was deleted from elsewhere in the meantime).
+  function updateEntry(id, fields) {
+    var found = false;
+    var entries = readEntries().map(function (entry) {
+      if (entry.id !== id) {
+        return entry;
+      }
+      found = true;
+      return Object.assign({}, entry, fields || {}, { updatedAt: Date.now() });
+    });
+    if (!found) {
+      return false;
+    }
+    writeEntries(entries);
+    return true;
+  }
+
+  // Phase 5: an LT's "+" (add new entry) button calls this to open the
+  // Library section and land on a blank add form, rather than duplicating
+  // an add UI on the LT itself. Dispatches "library:openAddForm" for
+  // initLibrary() below to handle (resetting/focusing its own form) — kept
+  // as an event rather than a direct call so this function doesn't need
+  // access to initLibrary()'s closure state (editingId, resetForm, etc).
+  function focusAddForm() {
+    var accordion = document.querySelector("#library-panel > .accordion");
+    var content = document.getElementById("library-content");
+    var panel = document.getElementById("library-panel");
+
+    if (accordion && content && !content.style.maxHeight) {
+      accordion.click();
+    }
+    if (panel && typeof panel.scrollIntoView === "function") {
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    window.dispatchEvent(new CustomEvent("library:openAddForm"));
+  }
+
   function escapeHtml(str) {
     return String(str || "")
       .replace(/&/g, "&amp;")
@@ -189,11 +229,23 @@
     // an asymmetry (and does matter for tests seeding entries directly).
     window.addEventListener("library:changed", render);
 
+    // An LT's "+" button (focusAddForm() above) dispatches this once the
+    // section is open/scrolled into view — reset out of any in-progress edit
+    // back to a blank add form, so a new entry never lands on top of
+    // whatever was being edited.
+    window.addEventListener("library:openAddForm", function () {
+      resetForm();
+      render();
+      nameInput.focus();
+    });
+
     render();
   }
 
   window.ControlPanelLibrary = {
-    readEntries: readEntries
+    readEntries: readEntries,
+    updateEntry: updateEntry,
+    focusAddForm: focusAddForm
   };
 
   initLibrary();

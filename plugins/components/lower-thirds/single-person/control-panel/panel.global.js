@@ -179,6 +179,12 @@
 									<select class="storable library-entry-picker" id="alt-1-entry-picker" tabindex="4">
 										<option value="">— Select —</option>
 									</select>
+									<button type="button" class="library-entry-add" id="alt-1-entry-add" title="Add new entry">
+										<div class="icon icon-plus"></div>
+									</button>
+									<button type="button" class="library-entry-edit-toggle hide" id="alt-1-entry-edit" title="Edit selected entry">
+										<div class="icon icon-pen"></div>
+									</button>
 									<button type="button" class="library-entry-clear" id="alt-1-entry-clear" title="Clear selection">
 										<div class="icon icon-cross"></div>
 									</button>
@@ -733,10 +739,58 @@
 			function applyEntryToDisplay(entryId) {
 				var nameDisplay = queryBySuffix("-name");
 				var infoDisplay = queryBySuffix("-info");
-				var entry = findLibraryEntry(entryId);
+				var entry;
 
+				// Don't clobber an in-progress inline edit if the library changes
+				// elsewhere while this LT has the fields open for editing (see
+				// setEntryEditMode below).
+				if (isEditingEntry) {
+					return;
+				}
+
+				entry = findLibraryEntry(entryId);
 				if (nameDisplay) { nameDisplay.value = entry ? entry.name : ""; }
 				if (infoDisplay) { infoDisplay.value = entry ? entry.info : ""; }
+			}
+
+			// ── Inline edit (CONTENT-LIBRARY-PLAN.md, phase 5) ──────────────────────
+			// A pencil button (shown only when an entry is selected) enables the
+			// name/info display fields in place and swaps itself into a "Save"
+			// look; the clear button doubles as "Cancel" while editing. Saving
+			// writes back to the *library entry itself* via
+			// window.ControlPanelLibrary.updateEntry() — since it's a shared
+			// record, this updates every LT/slot referencing it, not just this one.
+			var isEditingEntry = false;
+
+			function updateEntryEditAvailability() {
+				var pickerEl = queryBySuffix("-entry-picker");
+				var editBtn = queryBySuffix("-entry-edit");
+				if (editBtn) {
+					editBtn.classList.toggle("hide", !pickerEl || !pickerEl.value);
+				}
+			}
+
+			function setEntryEditMode(editing) {
+				var nameDisplay = queryBySuffix("-name");
+				var infoDisplay = queryBySuffix("-info");
+				var pickerEl = queryBySuffix("-entry-picker");
+				var editBtn = queryBySuffix("-entry-edit");
+				var clearBtn = queryBySuffix("-entry-clear");
+
+				isEditingEntry = editing;
+				if (nameDisplay) { nameDisplay.disabled = !editing; }
+				if (infoDisplay) { infoDisplay.disabled = !editing; }
+				if (pickerEl) { pickerEl.disabled = editing; }
+				if (editBtn) {
+					editBtn.innerHTML = editing ? '<div class="icon icon-plus"></div>' : '<div class="icon icon-pen"></div>';
+					editBtn.title = editing ? "Save changes" : "Edit selected entry";
+				}
+				if (clearBtn) {
+					clearBtn.title = editing ? "Cancel edit" : "Clear selection";
+				}
+				if (editing && nameDisplay) {
+					nameDisplay.focus();
+				}
 			}
 
 			function checkSlotsLocal() {
@@ -853,6 +907,7 @@
 
 				bind(pickerEl, "change", function () {
 					applyEntryToDisplay(pickerEl.value);
+					updateEntryEditAvailability();
 					if (activeSlotEl) {
 						var boundEntry = activeSlotEl.querySelector(".stored-entry-id");
 						if (boundEntry) {
@@ -1127,6 +1182,7 @@
 				// Sync the derived name/info display fields to whichever entry was
 				// just restored into the picker.
 				applyEntryToDisplay(queryBySuffix("-entry-picker") ? queryBySuffix("-entry-picker").value : "");
+				updateEntryEditAvailability();
 
 				// Re-populate the picker and re-sync the display whenever the
 				// library changes (add/edit/delete) anywhere on this page — the
@@ -1135,14 +1191,59 @@
 				bind(window, "library:changed", function () {
 					populateEntryPicker();
 					applyEntryToDisplay(queryBySuffix("-entry-picker") ? queryBySuffix("-entry-picker").value : "");
+					updateEntryEditAvailability();
 					checkSlotsLocal();
 				});
 
 				bind(queryBySuffix("-entry-clear"), "click", function () {
 					var pickerEl = queryBySuffix("-entry-picker");
 					if (!pickerEl) { return; }
+					if (isEditingEntry) {
+						// Cancel: exit edit mode *before* re-syncing, since
+						// applyEntryToDisplay() no-ops while isEditingEntry is true
+						// (that guard is what stops it clobbering an in-progress edit
+						// when the library changes elsewhere — see applyEntryToDisplay).
+						setEntryEditMode(false);
+						applyEntryToDisplay(pickerEl.value);
+						return;
+					}
 					pickerEl.value = "";
 					pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+				});
+
+				bind(queryBySuffix("-entry-add"), "click", function () {
+					if (window.ControlPanelLibrary && typeof window.ControlPanelLibrary.focusAddForm === "function") {
+						window.ControlPanelLibrary.focusAddForm();
+					}
+				});
+
+				bind(queryBySuffix("-entry-edit"), "click", function () {
+					var pickerEl = queryBySuffix("-entry-picker");
+					var nameDisplay;
+					var infoDisplay;
+
+					if (!pickerEl || !pickerEl.value) {
+						return;
+					}
+
+					if (!isEditingEntry) {
+						setEntryEditMode(true);
+						return;
+					}
+
+					// Save: write the edited fields back to the library entry itself —
+					// this is a shared record, so it updates every LT/slot referencing
+					// it, not just this one. The resulting "library:changed" event
+					// re-syncs this LT's own display from the (now up to date) entry.
+					nameDisplay = queryBySuffix("-name");
+					infoDisplay = queryBySuffix("-info");
+					if (window.ControlPanelLibrary && typeof window.ControlPanelLibrary.updateEntry === "function") {
+						window.ControlPanelLibrary.updateEntry(pickerEl.value, {
+							name: nameDisplay ? nameDisplay.value.trim() : "",
+							info: infoDisplay ? infoDisplay.value.trim() : ""
+						});
+					}
+					setEntryEditMode(false);
 				});
 
 				// Bind delegated save handlers so every storable input persists on change.

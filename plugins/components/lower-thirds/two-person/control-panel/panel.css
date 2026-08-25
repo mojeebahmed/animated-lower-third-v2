@@ -117,7 +117,11 @@ input#alt-2-right-info.library-entry-display {
 /* Id selectors needed: ".panel button { width: 100% }" (specificity 0,1,1)
    otherwise beats a plain class rule (0,1,0) — same fix as the Library
    section's own add/save button and LT1's picker. */
+#alt-2-entry-add,
+#alt-2-entry-edit,
 #alt-2-entry-clear,
+#alt-2-right-entry-add,
+#alt-2-right-entry-edit,
 #alt-2-right-entry-clear {
   flex-shrink: 0;
   width: 23px;
@@ -127,6 +131,10 @@ input#alt-2-right-info.library-entry-display {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+#alt-2-entry-edit.hide,
+#alt-2-right-entry-edit.hide {
+  display: none;
 }
 
 /* LT2 Input fields (Left person) */

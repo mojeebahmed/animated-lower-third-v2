@@ -179,6 +179,12 @@
 									<select class="storable library-entry-picker" id="alt-2-entry-picker" tabindex="4">
 										<option value="">— Select —</option>
 									</select>
+									<button type="button" class="library-entry-add" id="alt-2-entry-add" title="Add new entry">
+										<div class="icon icon-plus"></div>
+									</button>
+									<button type="button" class="library-entry-edit-toggle hide" id="alt-2-entry-edit" title="Edit selected entry">
+										<div class="icon icon-pen"></div>
+									</button>
 									<button type="button" class="library-entry-clear" id="alt-2-entry-clear" title="Clear selection">
 										<div class="icon icon-cross"></div>
 									</button>
@@ -220,6 +226,12 @@
 									<select class="storable library-entry-picker" id="alt-2-right-entry-picker" tabindex="6">
 										<option value="">— Select —</option>
 									</select>
+									<button type="button" class="library-entry-add" id="alt-2-right-entry-add" title="Add new entry">
+										<div class="icon icon-plus"></div>
+									</button>
+									<button type="button" class="library-entry-edit-toggle hide" id="alt-2-right-entry-edit" title="Edit selected entry">
+										<div class="icon icon-pen"></div>
+									</button>
 									<button type="button" class="library-entry-clear" id="alt-2-right-entry-clear" title="Clear selection">
 										<div class="icon icon-cross"></div>
 									</button>
@@ -792,14 +804,71 @@
 				pickerEl.value = currentValue;
 			}
 
-			function applyEntryToDisplay(pickerSuffix, nameSuffix, infoSuffix) {
+			function applyEntryToDisplay(pickerSuffix, nameSuffix, infoSuffix, side) {
 				var pickerEl = queryBySuffix(pickerSuffix);
 				var nameDisplay = queryBySuffix(nameSuffix);
 				var infoDisplay = queryBySuffix(infoSuffix);
-				var entry = pickerEl ? findLibraryEntry(pickerEl.value) : null;
+				var entry;
 
+				// Don't clobber an in-progress inline edit on this side if the
+				// library changes elsewhere while it's open for editing (see
+				// setEntryEditMode below).
+				if (side && editingBySide[side]) {
+					return;
+				}
+
+				entry = pickerEl ? findLibraryEntry(pickerEl.value) : null;
 				if (nameDisplay) { nameDisplay.value = entry ? entry.name : ""; }
 				if (infoDisplay) { infoDisplay.value = entry ? entry.info : ""; }
+			}
+
+			// ── Inline edit (CONTENT-LIBRARY-PLAN.md, phase 5) ──────────────────────
+			// Same as single-person, but tracked per side — editing the left entry
+			// doesn't disable the right picker (and vice versa). A pencil button
+			// (shown only when that side has an entry selected) enables its
+			// name/info display fields in place and swaps into a "Save" look; that
+			// side's clear button doubles as "Cancel" while editing. Saving writes
+			// back to the *library entry itself* via
+			// window.ControlPanelLibrary.updateEntry() — since it's a shared
+			// record, this updates every LT/slot/side referencing it.
+			var editingBySide = { left: false, right: false };
+
+			var SIDE_CONFIG = {
+				left: { picker: "-entry-picker", name: "-name", info: "-info", edit: "-entry-edit", clear: "-entry-clear" },
+				right: { picker: "-right-entry-picker", name: "-right-name", info: "-right-info", edit: "-right-entry-edit", clear: "-right-entry-clear" }
+			};
+
+			function updateEntryEditAvailability(side) {
+				var cfg = SIDE_CONFIG[side];
+				var pickerEl = queryBySuffix(cfg.picker);
+				var editBtn = queryBySuffix(cfg.edit);
+				if (editBtn) {
+					editBtn.classList.toggle("hide", !pickerEl || !pickerEl.value);
+				}
+			}
+
+			function setEntryEditMode(side, editing) {
+				var cfg = SIDE_CONFIG[side];
+				var nameDisplay = queryBySuffix(cfg.name);
+				var infoDisplay = queryBySuffix(cfg.info);
+				var pickerEl = queryBySuffix(cfg.picker);
+				var editBtn = queryBySuffix(cfg.edit);
+				var clearBtn = queryBySuffix(cfg.clear);
+
+				editingBySide[side] = editing;
+				if (nameDisplay) { nameDisplay.disabled = !editing; }
+				if (infoDisplay) { infoDisplay.disabled = !editing; }
+				if (pickerEl) { pickerEl.disabled = editing; }
+				if (editBtn) {
+					editBtn.innerHTML = editing ? '<div class="icon icon-plus"></div>' : '<div class="icon icon-pen"></div>';
+					editBtn.title = editing ? "Save changes" : "Edit selected entry";
+				}
+				if (clearBtn) {
+					clearBtn.title = editing ? "Cancel edit" : "Clear selection";
+				}
+				if (editing && nameDisplay) {
+					nameDisplay.focus();
+				}
 			}
 
 			function checkSlotsLocal() {
@@ -932,7 +1001,8 @@
 				});
 
 				bind(leftPickerEl, "change", function () {
-					applyEntryToDisplay("-entry-picker", "-name", "-info");
+					applyEntryToDisplay("-entry-picker", "-name", "-info", "left");
+					updateEntryEditAvailability("left");
 					if (activeSlotEl) {
 						var boundEntry = activeSlotEl.querySelector(".stored-left-entry-id");
 						if (boundEntry) {
@@ -945,7 +1015,8 @@
 				});
 				if (rightPickerEl) {
 					bind(rightPickerEl, "change", function () {
-						applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info");
+						applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info", "right");
+						updateEntryEditAvailability("right");
 						if (activeSlotEl) {
 							var boundEntry = activeSlotEl.querySelector(".stored-right-entry-id");
 							if (boundEntry) {
@@ -1231,30 +1302,75 @@
 
 				// Sync the derived name/info display fields to whichever entries
 				// were just restored into the pickers.
-				applyEntryToDisplay("-entry-picker", "-name", "-info");
-				applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info");
+				applyEntryToDisplay("-entry-picker", "-name", "-info", "left");
+				applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info", "right");
+				updateEntryEditAvailability("left");
+				updateEntryEditAvailability("right");
 
 				// Re-populate both pickers and re-sync their displays whenever the
 				// library changes (add/edit/delete) anywhere on this page.
 				bind(window, "library:changed", function () {
 					populateEntryPicker("-entry-picker");
 					populateEntryPicker("-right-entry-picker");
-					applyEntryToDisplay("-entry-picker", "-name", "-info");
-					applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info");
+					applyEntryToDisplay("-entry-picker", "-name", "-info", "left");
+					applyEntryToDisplay("-right-entry-picker", "-right-name", "-right-info", "right");
+					updateEntryEditAvailability("left");
+					updateEntryEditAvailability("right");
 					checkSlotsLocal();
 				});
 
-				bind(queryBySuffix("-entry-clear"), "click", function () {
-					var pickerEl = queryBySuffix("-entry-picker");
-					if (!pickerEl) { return; }
-					pickerEl.value = "";
-					pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
-				});
-				bind(queryBySuffix("-right-entry-clear"), "click", function () {
-					var pickerEl = queryBySuffix("-right-entry-picker");
-					if (!pickerEl) { return; }
-					pickerEl.value = "";
-					pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+				[
+					{ side: "left", pickerSuffix: "-entry-picker", clearSuffix: "-entry-clear", addSuffix: "-entry-add", editSuffix: "-entry-edit", nameSuffix: "-name", infoSuffix: "-info" },
+					{ side: "right", pickerSuffix: "-right-entry-picker", clearSuffix: "-right-entry-clear", addSuffix: "-right-entry-add", editSuffix: "-right-entry-edit", nameSuffix: "-right-name", infoSuffix: "-right-info" }
+				].forEach(function (cfg) {
+					bind(queryBySuffix(cfg.clearSuffix), "click", function () {
+						var pickerEl = queryBySuffix(cfg.pickerSuffix);
+						if (!pickerEl) { return; }
+						if (editingBySide[cfg.side]) {
+							// Cancel: exit edit mode *before* re-syncing, since
+							// applyEntryToDisplay() no-ops while this side is
+							// editing (see applyEntryToDisplay's guard above).
+							setEntryEditMode(cfg.side, false);
+							applyEntryToDisplay(cfg.pickerSuffix, cfg.nameSuffix, cfg.infoSuffix, cfg.side);
+							return;
+						}
+						pickerEl.value = "";
+						pickerEl.dispatchEvent(new Event("change", { bubbles: true }));
+					});
+
+					bind(queryBySuffix(cfg.addSuffix), "click", function () {
+						if (window.ControlPanelLibrary && typeof window.ControlPanelLibrary.focusAddForm === "function") {
+							window.ControlPanelLibrary.focusAddForm();
+						}
+					});
+
+					bind(queryBySuffix(cfg.editSuffix), "click", function () {
+						var pickerEl = queryBySuffix(cfg.pickerSuffix);
+						var nameDisplay;
+						var infoDisplay;
+
+						if (!pickerEl || !pickerEl.value) {
+							return;
+						}
+
+						if (!editingBySide[cfg.side]) {
+							setEntryEditMode(cfg.side, true);
+							return;
+						}
+
+						// Save: write the edited fields back to the library entry
+						// itself — a shared record, so it updates every LT/slot/side
+						// referencing it, not just this one.
+						nameDisplay = queryBySuffix(cfg.nameSuffix);
+						infoDisplay = queryBySuffix(cfg.infoSuffix);
+						if (window.ControlPanelLibrary && typeof window.ControlPanelLibrary.updateEntry === "function") {
+							window.ControlPanelLibrary.updateEntry(pickerEl.value, {
+								name: nameDisplay ? nameDisplay.value.trim() : "",
+								info: infoDisplay ? infoDisplay.value.trim() : ""
+							});
+						}
+						setEntryEditMode(cfg.side, false);
+					});
 				});
 
 				// Bind delegated save handlers so every storable input persists on change.
