@@ -16,6 +16,7 @@ const {
   openControlPanel,
   expandPanel,
   fillAndTrigger,
+  setLtEntry,
   saveMemorySlot,
 } = require('./helpers');
 
@@ -25,8 +26,7 @@ test.describe('Persistence', () => {
     await expandPanel(page, 1);
 
     // Set representative LT1 values.
-    await fillAndTrigger(page, '#alt-1-name', 'Persist Name');
-    await fillAndTrigger(page, '#alt-1-info', 'Persist Info');
+    const entryId = await setLtEntry(page, 1, 'Persist Name', 'Persist Info');
     await page.locator('#lower-thirds-switch1').check({ force: true });
     await page.evaluate(() => {
       const input = document.getElementById('alt-1-size');
@@ -44,14 +44,15 @@ test.describe('Persistence', () => {
     await expandPanel(page, 1);
 
     // All values must have been restored by the storable init logic.
+    await expect(page.locator('#alt-1-entry-picker')).toHaveValue(entryId);
     await expect(page.locator('#alt-1-name')).toHaveValue('Persist Name');
     await expect(page.locator('#alt-1-info')).toHaveValue('Persist Info');
     await expect(page.locator('#lower-thirds-switch1')).toBeChecked();
     await expect(page.locator('#alt-1-size')).toHaveValue(styleBefore);
 
-    // Memory slot content must also be restored.
-    const slot1Name = await page.locator('#alt-1-name-1').textContent();
-    expect(slot1Name?.trim()).toBe('Persist Name');
+    // Memory slot content (the entryId reference) must also be restored.
+    const slot1EntryId = await page.locator('#alt-1-entry-id-1').textContent();
+    expect(slot1EntryId).toBe(entryId);
   });
 
   test('1+2+3. LT2 settings survive a page reload', async ({ page }) => {
@@ -101,8 +102,7 @@ test.describe('Persistence', () => {
     await openControlPanel(page);
     await expandPanel(page, 1);
 
-    await fillAndTrigger(page, '#alt-1-name', 'Reload Test');
-    await fillAndTrigger(page, '#alt-1-info', 'Info');
+    await setLtEntry(page, 1, 'Reload Test', 'Info');
     await page.locator('#lower-thirds-masterswitch').check({ force: true });
     await page.locator('#lower-thirds-switch1').check({ force: true });
 

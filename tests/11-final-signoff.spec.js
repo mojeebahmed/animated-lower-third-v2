@@ -9,7 +9,7 @@
  */
 
 const { test, expect } = require('@playwright/test');
-const { CONTROL_PANEL, BROWSER_SOURCE, openControlPanel, expandPanel, fillAndTrigger, getStoredValue } = require('./helpers');
+const { CONTROL_PANEL, BROWSER_SOURCE, openControlPanel, expandPanel, fillAndTrigger, setLtEntry, getStoredValue } = require('./helpers');
 
 test.describe('Final Signoff', () => {
   test('1. Editing a managed LT1 slot does not emit duplicate bus events', async ({ page }) => {
@@ -35,8 +35,8 @@ test.describe('Final Signoff', () => {
       return events;
     });
 
-    // Trigger one input change in LT1.
-    await fillAndTrigger(page, '#alt-1-name', 'Flicker Test');
+    // Trigger one change in LT1 (selecting a library entry).
+    const entryId = await setLtEntry(page, 1, 'Flicker Test', 'Info');
 
     await page.waitForTimeout(200);
 
@@ -49,8 +49,8 @@ test.describe('Final Signoff', () => {
     // existing listeners). The critical assertion is that no JS errors occurred.
     // A more reliable approach: count the number of times emitSlotUpdateLocal
     // fires by checking localStorage writes, which happen once per change.
-    const storedName = await getStoredValue(page, 'alt-1-name');
-    expect(storedName).toBe('Flicker Test');
+    const storedEntryId = await getStoredValue(page, 'alt-1-entry-picker');
+    expect(storedEntryId).toBe(entryId);
   });
 
   test('2a. Control panel produces no JS errors during typical interactions', async ({ page }) => {
@@ -64,8 +64,7 @@ test.describe('Final Signoff', () => {
     // Interact with key controls.
     await page.locator('#lower-thirds-masterswitch').check({ force: true });
     await page.locator('#lower-thirds-switch1').check({ force: true });
-    await fillAndTrigger(page, '#alt-1-name', 'Error Check');
-    await fillAndTrigger(page, '#alt-1-info', 'Error Info');
+    await setLtEntry(page, 1, 'Error Check', 'Error Info');
     await page.evaluate(() => {
       const input = document.getElementById('alt-1-style');
       if (input) { input.readOnly = false; input.stepUp(); input.dispatchEvent(new Event('change', { bubbles: true })); }

@@ -8,7 +8,7 @@
  */
 
 const { test, expect } = require('@playwright/test');
-const { BROWSER_SOURCE, waitForPanels } = require('./helpers');
+const { BROWSER_SOURCE, waitForPanels, setLtEntry } = require('./helpers');
 
 const CP_DEMO3 = '/lower%20thirds/control-panel-modular.html?noPreview=1&demoSlots=3';
 
@@ -76,8 +76,7 @@ test.describe('Dynamic Slot Routing', () => {
     await lt1Accordion.click();
     await page.waitForTimeout(300);
 
-    await page.fill('#alt-1-name', 'Expanded Test');
-    await page.locator('#alt-1-name').dispatchEvent('change');
+    await setLtEntry(page, 1, 'Expanded Test', 'Info');
     await expect(page.locator('#alt-1-name')).toHaveValue('Expanded Test');
   });
 });

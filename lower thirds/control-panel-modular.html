@@ -222,11 +222,14 @@
 		<script src="../plugins/components/lower-thirds/two-person/control-panel/panel.global.js"></script>
 		<script src="../core/js/control-panel-storage-utils.js"></script>
 		<script src="../core/js/control-panel-utils.js"></script>
+		<!-- Must load before composition/dynamic-bridge below: LT panels read
+		     window.ControlPanelLibrary as soon as they mount (to populate their
+		     entry picker), so it needs to exist before that mounting happens. -->
+		<script src="../core/js/control-panel-library.global.js"></script>
 		<script src="../core/js/control-panel-runtime-v4.js"></script>
 		<script src="../core/js/control-panel-panel-loader.global.js"></script>
 		<script src="../core/js/control-panel-composition.global.js"></script>
 		<script src="../core/js/control-panel-dynamic-bridge.js"></script>
-		<script src="../core/js/control-panel-library.global.js"></script>
 		<script src="../core/js/control-panel-global-ui.global.js"></script>
 	</body>
 </html>

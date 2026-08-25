@@ -23,6 +23,13 @@
 
   function writeEntries(entries) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    // Same-page notification for every LT's entry picker (CONTENT-LIBRARY-PLAN.md
+    // phase 3+) to re-read the library and refresh its <option>s/display — this
+    // page IS both the library editor and the LT panels, so a same-document
+    // CustomEvent is enough; no storage-event/cross-window sync needed here
+    // (that's what bootstrap-browser.js's syncLibrary() is for, in the browser
+    // source document).
+    window.dispatchEvent(new CustomEvent("library:changed"));
   }
 
   function makeId() {
@@ -174,6 +181,13 @@
     });
 
     cancelBtn.addEventListener("click", resetForm);
+
+    // Re-render on "library:changed" too, not just after this module's own
+    // add/edit/delete handlers above — nothing else currently writes to the
+    // library, but every LT's entry picker already listens for this event,
+    // and this module dispatching it without listening to it itself would be
+    // an asymmetry (and does matter for tests seeding entries directly).
+    window.addEventListener("library:changed", render);
 
     render();
   }

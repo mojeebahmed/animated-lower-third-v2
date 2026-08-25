@@ -139,6 +139,42 @@ async function getStoredValue(page, controlId) {
   }, controlId);
 }
 
+/**
+ * Content Library (CONTENT-LIBRARY-PLAN.md phase 3+): single-person's
+ * name/info are no longer free-typed — they're derived from whichever
+ * library entry is selected in #alt-N-entry-picker. This seeds a library
+ * entry directly (fast, avoids UI churn in test setup) and selects it on
+ * the given LT, exactly replacing the old
+ * `fillAndTrigger(page, '#alt-N-name', ...); fillAndTrigger(page, '#alt-N-info', ...)`
+ * pattern from before the library rework.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {1|2} slotNum
+ * @param {string} name
+ * @param {string} info
+ * @returns {Promise<string>} the created entry's id
+ */
+async function setLtEntry(page, slotNum, name, info) {
+  const entryId = await page.evaluate(({ name, info }) => {
+    const raw = localStorage.getItem('globals.library.entries');
+    const entries = raw ? JSON.parse(raw) : [];
+    const id = 'lib-test-' + Math.random().toString(36).slice(2, 10);
+    const now = Date.now();
+    entries.push({ id, type: 'person', name, info, createdAt: now, updatedAt: now });
+    localStorage.setItem('globals.library.entries', JSON.stringify(entries));
+    window.dispatchEvent(new CustomEvent('library:changed'));
+    return id;
+  }, { name, info });
+
+  await page.selectOption(`#alt-${slotNum}-entry-picker`, entryId);
+  return entryId;
+}
+
+/** Clear the given LT's selected library entry via its clear button. */
+async function clearLtEntry(page, slotNum) {
+  await page.click(`#alt-${slotNum}-entry-clear`);
+}
+
 module.exports = {
   CONTROL_PANEL,
   BROWSER_SOURCE,
@@ -151,4 +187,6 @@ module.exports = {
   holdDeleteMemorySlot,
   fillAndTrigger,
   getStoredValue,
+  setLtEntry,
+  clearLtEntry,
 };

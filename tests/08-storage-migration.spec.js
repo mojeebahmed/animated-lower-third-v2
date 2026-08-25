@@ -6,7 +6,7 @@
  * 3. Report includes both slot and global counters:
  *      scannedLegacyKeys, migratedLegacyKeys,
  *      scannedLegacyGlobalKeys, migratedLegacyGlobalKeys.
- * 4. Existing legacy data (e.g. alt-1-name, theme) still restores correctly after reload.
+ * 4. Existing legacy data (e.g. alt-1-margin-h, theme) still restores correctly after reload.
  * 5. Change slot and global settings, reload, verify values persist via scoped keys
  *    with no behavior regression.
  */
@@ -18,6 +18,7 @@ const {
   openControlPanel,
   expandPanel,
   fillAndTrigger,
+  setLtEntry,
 } = require('./helpers');
 
 test.describe('Storage Migration', () => {
@@ -84,11 +85,13 @@ test.describe('Storage Migration', () => {
     }
   });
 
-  test('4. Legacy key "alt-1-name" migrates correctly and restores on reload', async ({ page }) => {
-    // Write a legacy key directly to localStorage.
+  test('4. Legacy key "alt-1-margin-h" migrates correctly and restores on reload', async ({ page }) => {
+    // Write a legacy key directly to localStorage. (alt-1-name/-info no longer
+    // participate in this path — CONTENT-LIBRARY-PLAN.md phase 3 made them
+    // derived, non-.storable display fields — so a plain .storable field is
+    // the representative example here instead.)
     await page.evaluate(() => {
-      localStorage.setItem('alt-1-name', 'Legacy Name');
-      localStorage.setItem('alt-1-info', 'Legacy Info');
+      localStorage.setItem('alt-1-margin-h', '13');
     });
 
     // Reload to trigger migration logic.
@@ -96,15 +99,14 @@ test.describe('Storage Migration', () => {
     await waitForPanels(page);
     await expandPanel(page, 1);
 
-    // The name field must be populated (either via legacy read or migrated key).
-    await expect(page.locator('#alt-1-name')).toHaveValue('Legacy Name');
+    // The field must be populated (either via legacy read or migrated key).
+    await expect(page.locator('#alt-1-margin-h')).toHaveValue('13');
   });
 
   test('5. Scoped key writes persist and survive a reload without regression', async ({ page }) => {
     await expandPanel(page, 1);
 
-    await fillAndTrigger(page, '#alt-1-name', 'Scoped Name');
-    await fillAndTrigger(page, '#alt-1-info', 'Scoped Info');
+    const entryId = await setLtEntry(page, 1, 'Scoped Name', 'Scoped Info');
     await fillAndTrigger(page, '#global-animation-time', '7');
 
     // Reload without clearing storage.
@@ -112,6 +114,7 @@ test.describe('Storage Migration', () => {
     await waitForPanels(page);
     await expandPanel(page, 1);
 
+    await expect(page.locator('#alt-1-entry-picker')).toHaveValue(entryId);
     await expect(page.locator('#alt-1-name')).toHaveValue('Scoped Name');
     await expect(page.locator('#alt-1-info')).toHaveValue('Scoped Info');
     await expect(page.locator('#global-animation-time')).toHaveValue('7');

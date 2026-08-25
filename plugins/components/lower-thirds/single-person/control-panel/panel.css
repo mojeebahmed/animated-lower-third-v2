@@ -98,6 +98,37 @@ input#alt-1-name, input#alt-1-info {
     border-radius: 2px 0 0 2px;
     border-right: 0;
 }
+/* Name/info are now derived from the library entry picker, not typed
+   directly — dim them slightly so it reads as "display", not "editable". */
+input#alt-1-name.library-entry-display,
+input#alt-1-info.library-entry-display {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* LT1 Content Library entry picker (CONTENT-LIBRARY-PLAN.md, phase 3) */
+.library-picker-row {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+#alt-1-entry-picker {
+  flex: 1;
+  min-width: 0;
+}
+/* Id selector needed: ".panel button { width: 100% }" (specificity 0,1,1)
+   otherwise beats a plain class rule (0,1,0) — same fix as the Library
+   section's own add/save button. */
+#alt-1-entry-clear {
+  flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 #alt-1-name-appearance, #alt-1-info-appearance {
     float: right;
     background-color: var(--obs-field-background);

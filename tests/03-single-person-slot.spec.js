@@ -1,18 +1,20 @@
 /**
  * Checklist: Single-Person Slot (LT1)
  *
- * 1. Enter name and info in the single-person panel.
+ * 1. Select a library entry in LT1's picker (CONTENT-LIBRARY-PLAN.md phase 3 —
+ *    name/info are no longer free-typed; see tests/17 and tests/18 for the
+ *    library CRUD/sync behavior itself).
  * 2. Toggle the slot switch on.
  * 3. Verify the lower third appears in the browser output.
  *    (Checked via the event-bus payload shape — the visible flag becomes true.)
  * 4. Change style, size, margins, font, colors, logo, borders, and shadows.
  * 5. Verify each change updates the browser output correctly.
  *    (Checked by confirming localStorage values are written per control change.)
- * 6. Use clean inputs and verify fields reset without breaking slot updates.
+ * 6. Use clean inputs and verify the picker/fields reset without breaking slot updates.
  */
 
 const { test, expect } = require('@playwright/test');
-const { openControlPanel, expandPanel, fillAndTrigger, BROWSER_SOURCE } = require('./helpers');
+const { openControlPanel, expandPanel, fillAndTrigger, setLtEntry, BROWSER_SOURCE } = require('./helpers');
 
 async function openBrowserSource(page) {
   const source = await page.context().newPage();
@@ -22,8 +24,7 @@ async function openBrowserSource(page) {
 }
 
 async function enableLt1WithContent(page, name, info) {
-  await fillAndTrigger(page, '#alt-1-name', name);
-  await fillAndTrigger(page, '#alt-1-info', info);
+  await setLtEntry(page, 1, name, info);
   await page.locator('#lower-thirds-masterswitch').check({ force: true });
   await page.locator('#lower-thirds-switch1').check({ force: true });
 }
@@ -34,12 +35,13 @@ test.describe('Single-Person Slot', () => {
     await expandPanel(page, 1);
   });
 
-  test('1. Name and info fields accept text input', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-1-name', 'Jane Smith');
-    await fillAndTrigger(page, '#alt-1-info', 'Senior Engineer');
+  test('1. Selecting a library entry populates the (derived, disabled) name/info fields', async ({ page }) => {
+    await setLtEntry(page, 1, 'Jane Smith', 'Senior Engineer');
 
     await expect(page.locator('#alt-1-name')).toHaveValue('Jane Smith');
     await expect(page.locator('#alt-1-info')).toHaveValue('Senior Engineer');
+    await expect(page.locator('#alt-1-name')).toBeDisabled();
+    await expect(page.locator('#alt-1-info')).toBeDisabled();
   });
 
   test('1b. Name and info changes are reflected in browser output', async ({ page }) => {
@@ -71,8 +73,7 @@ test.describe('Single-Person Slot', () => {
   test('3. Slot switch immediately shows and hides LT1 in browser output', async ({ page }) => {
     const source = await openBrowserSource(page);
 
-    await fillAndTrigger(page, '#alt-1-name', 'Jane Smith');
-    await fillAndTrigger(page, '#alt-1-info', 'Senior Engineer');
+    await setLtEntry(page, 1, 'Jane Smith', 'Senior Engineer');
     await page.locator('#lower-thirds-masterswitch').check({ force: true });
 
     await page.locator('#lower-thirds-switch1').check({ force: true });
@@ -256,23 +257,22 @@ test.describe('Single-Person Slot', () => {
     await source.close();
   });
 
-  test('6. Clean-inputs button clears name and info', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-1-name', 'To Be Cleared');
-    await fillAndTrigger(page, '#alt-1-info', 'Also Cleared');
+  test('6. Clean-inputs button clears the selected entry (name and info)', async ({ page }) => {
+    await setLtEntry(page, 1, 'To Be Cleared', 'Also Cleared');
 
     await expect(page.locator('#alt-1-name')).toHaveValue('To Be Cleared');
 
     // Click the clean button.
     await page.locator('#alt-1-clean-inputs').click();
 
+    await expect(page.locator('#alt-1-entry-picker')).toHaveValue('');
     await expect(page.locator('#alt-1-name')).toHaveValue('');
     await expect(page.locator('#alt-1-info')).toHaveValue('');
   });
 
   test('6b. After clean, slot switch remains in its prior state', async ({ page }) => {
     await page.locator('#lower-thirds-switch1').check({ force: true });
-    await fillAndTrigger(page, '#alt-1-name', 'Test');
-    await fillAndTrigger(page, '#alt-1-info', 'Info');
+    await setLtEntry(page, 1, 'Test', 'Info');
 
     await page.locator('#alt-1-clean-inputs').click();
 

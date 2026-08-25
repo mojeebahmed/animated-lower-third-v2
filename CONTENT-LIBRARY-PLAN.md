@@ -1,9 +1,8 @@
 # Content Library — Design Plan
 
-Status: **Phases 1–2 (library data + CRUD UI; browser source resolution)
-implemented.** Phases 3–7 (LT slot picker rework for single-person and
-two-person, quick-add/edit shortcut, dead-code cleanup, test restructure)
-not yet started.
+Status: **Phases 1–3 (library data + CRUD UI; browser source resolution;
+single-person slot picker) implemented.** Phases 4–7 (two-person slot picker,
+quick-add/edit shortcut, dead-code cleanup, test restructure) not yet started.
 
 Scope decided with the user (2026-08-25):
 - **Library-only.** An LT slot always references a library entry — no more typing a name/info directly into an LT that gets snapshotted independently.
@@ -125,7 +124,7 @@ Doing this as one big change is risky to verify. I'd split it:
 
 1. ✅ **Library data + CRUD UI only** (no LT integration yet). Shipped: `#library-panel` (standalone collapsible, above the LT panels), `core/js/control-panel-library.global.js` (add/edit/hold-to-delete, persisted to `globals.library.entries`), `common/css/content-library.css`. Covered by `tests/17-content-library.spec.js` (7 tests). No existing behavior touched — full suite (121/121) green.
 2. ✅ **Browser source resolution.** Shipped: `bootstrap-browser.js` gains `syncLibrary()` (same storage-event + poll pattern as custom fonts) and exposes `window.modularLowerThird.library.{getEntries, resolveEntry}`. Not called from the render path yet — no LT slot references a library entry until phase 3/4 — so tested directly against the exposed API. Verified live: fresh-load resolution, live edit propagation, deletion → `null`, unknown/empty id → `null`. Covered by `tests/18-library-sync.spec.js` (4 tests). Full suite (125/125) green.
-3. **Single-person slot picker rework.** Replace single-person's free-text name/info entry + memory slots with the library-reference picker. This is the first component to lose free-typing — smallest surface area to verify end-to-end (control panel picker → storage → browser source render).
+3. ✅ **Single-person slot picker rework.** Shipped: `#alt-1-entry-picker` (a `<select class="storable">`, persisted value is a library entryId) replaces free-typed name/info; `#alt-1-name`/`#alt-1-info` are now disabled, derived display fields; a "— Select —" blank option plus a separate `#alt-1-entry-clear` button both clear the selection (both requested explicitly); the 10 memory slots each store one entryId reference (`.stored-entry-id`) — saving captures the picker's current selection, loading re-selects it (loads immediately, no separate apply step), hold-deleting the *currently active* slot also clears the LT itself, not just the shortcut. `jumpNextSlotLocal`/`loadMemorySlotFromElement` (the autoload-advance path) converted to the same entryId model. Verified live end-to-end: control panel picker → browser source render, plus live library edit/delete propagating into the picker and its option labels in real time. Required updating 8 existing test files to the new interaction model (`tests/03/05/06/07/08/10/11`) plus a new `tests/19-single-person-entry-picker.spec.js` for the library-integration-specific rules. Full suite (131/131) green.
 4. **Two-person slot picker rework.** Same as (3) but with the left/right pair shape — done second since it's strictly more complex (two selects, two resolved entries, duplicate-entry case).
 5. **Quick-add/quick-edit shortcut.** Wire the "+"/"✎" buttons once both components' pickers exist, since it needs to know which component's picker triggered it (to know whether to return focus to a single slot or a left/right pair).
 6. **Remove now-dead code**: old `checkSlotsLocal`/free-text memory-slot save logic, old `alt-N-name`/`alt-N-info` input persistence, etc.

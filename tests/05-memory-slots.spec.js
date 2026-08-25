@@ -11,6 +11,13 @@
  *   • Quick click on an EMPTY slot when text fields have content → SAVES.
  *   • Quick click on a FILLED slot → LOADS into the text fields.
  *   • Hold mousedown ≥ 600 ms on any slot → DELETES and adds "delete" CSS class.
+ *
+ * LT1 (single-person) slots changed shape under CONTENT-LIBRARY-PLAN.md phase 3:
+ * a slot now stores one library entryId (.stored-entry-id) instead of an
+ * independently-typed name/info snapshot — "saving" a slot captures whichever
+ * library entry is currently selected in #alt-1-entry-picker, and "loading" a
+ * slot selects that entry in the picker (which loads onto the LT immediately).
+ * LT2 (two-person) is unconverted — phase 4 — so its tests are untouched.
  */
 
 const { test, expect } = require('@playwright/test');
@@ -19,6 +26,7 @@ const {
   openControlPanel,
   expandPanel,
   fillAndTrigger,
+  setLtEntry,
   saveMemorySlot,
   loadMemorySlot,
   holdDeleteMemorySlot,
@@ -45,43 +53,37 @@ test.describe('Memory Slots – LT1', () => {
     expect(numbers).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
   });
 
-  test('1b. Saving two slots for LT1 writes content into the slot elements', async ({ page }) => {
+  test('1b. Saving two slots for LT1 writes the selected entryId into the slot elements', async ({ page }) => {
     // Slot 1: first person.
-    await fillAndTrigger(page, '#alt-1-name', 'Alice');
-    await fillAndTrigger(page, '#alt-1-info', 'Engineer');
+    const aliceId = await setLtEntry(page, 1, 'Alice', 'Engineer');
     await saveMemorySlot(page, 'alt-1-slot-1');
 
-    // Confirm the slot element now shows the saved name.
-    const slot1Name = await page.locator('#alt-1-name-1').textContent();
-    expect(slot1Name?.trim()).toBe('Alice');
+    const slot1EntryId = await page.locator('#alt-1-entry-id-1').textContent();
+    expect(slot1EntryId).toBe(aliceId);
 
     // Slot 2: second person.
-    await fillAndTrigger(page, '#alt-1-name', 'Bob');
-    await fillAndTrigger(page, '#alt-1-info', 'Designer');
+    const bobId = await setLtEntry(page, 1, 'Bob', 'Designer');
     await saveMemorySlot(page, 'alt-1-slot-2');
 
-    const slot2Name = await page.locator('#alt-1-name-2').textContent();
-    expect(slot2Name?.trim()).toBe('Bob');
+    const slot2EntryId = await page.locator('#alt-1-entry-id-2').textContent();
+    expect(slot2EntryId).toBe(bobId);
   });
 
   test('1c. Saved slot values are persisted to localStorage', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-1-name', 'Carol');
-    await fillAndTrigger(page, '#alt-1-info', 'Manager');
+    const carolId = await setLtEntry(page, 1, 'Carol', 'Manager');
     await saveMemorySlot(page, 'alt-1-slot-3');
 
-    const storedName = await getStoredValue(page, 'alt-1-name-3');
-    expect(storedName).toBe('Carol');
+    const storedEntryId = await getStoredValue(page, 'alt-1-entry-id-3');
+    expect(storedEntryId).toBe(carolId);
   });
 
-  test('3. Loading a saved slot restores text into the input fields', async ({ page }) => {
+  test('3. Loading a saved slot re-selects its entry, restoring name/info', async ({ page }) => {
     // Save to slot 1.
-    await fillAndTrigger(page, '#alt-1-name', 'Dave');
-    await fillAndTrigger(page, '#alt-1-info', 'Director');
+    await setLtEntry(page, 1, 'Dave', 'Director');
     await saveMemorySlot(page, 'alt-1-slot-1');
 
-    // Clear fields manually.
-    await fillAndTrigger(page, '#alt-1-name', '');
-    await fillAndTrigger(page, '#alt-1-info', '');
+    // Clear the selection manually.
+    await page.click('#alt-1-entry-clear');
 
     // Load from slot 1.
     await loadMemorySlot(page, 'alt-1-slot-1');
@@ -98,15 +100,13 @@ test.describe('Memory Slots – LT1', () => {
     // Enable LT1 with initial content.
     await page.locator('#lower-thirds-masterswitch').check({ force: true });
     await page.locator('#lower-thirds-switch1').check({ force: true });
-    await fillAndTrigger(page, '#alt-1-name', 'Alice');
-    await fillAndTrigger(page, '#alt-1-info', 'Engineer');
+    await setLtEntry(page, 1, 'Alice', 'Engineer');
 
     // Save Alice/Engineer to slot 1.
     await saveMemorySlot(page, 'alt-1-slot-1');
 
     // Change to different content.
-    await fillAndTrigger(page, '#alt-1-name', 'Bob');
-    await fillAndTrigger(page, '#alt-1-info', 'Designer');
+    await setLtEntry(page, 1, 'Bob', 'Designer');
 
     // Load Alice/Engineer from slot 1.
     await loadMemorySlot(page, 'alt-1-slot-1');
@@ -121,29 +121,40 @@ test.describe('Memory Slots – LT1', () => {
 
   test('4. Hold-to-delete clears slot content', async ({ page }) => {
     // First save something.
-    await fillAndTrigger(page, '#alt-1-name', 'Eve');
-    await fillAndTrigger(page, '#alt-1-info', 'Architect');
+    const eveId = await setLtEntry(page, 1, 'Eve', 'Architect');
     await saveMemorySlot(page, 'alt-1-slot-4');
 
     // Verify it was saved.
-    const before = await page.locator('#alt-1-name-4').textContent();
-    expect(before?.trim()).toBe('Eve');
+    const before = await page.locator('#alt-1-entry-id-4').textContent();
+    expect(before).toBe(eveId);
 
     // Hold to delete.
     await holdDeleteMemorySlot(page, 'alt-1-slot-4');
 
     // Slot content should be empty.
-    const after = await page.locator('#alt-1-name-4').textContent();
+    const after = await page.locator('#alt-1-entry-id-4').textContent();
     expect(after?.trim()).toBe('');
 
     // localStorage entry should be cleared.
-    const stored = await getStoredValue(page, 'alt-1-name-4');
+    const stored = await getStoredValue(page, 'alt-1-entry-id-4');
     expect(stored ?? '').toBe('');
   });
 
-  test('5. Active-slot class is added when text fields match a saved slot', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-1-name', 'Frank');
-    await fillAndTrigger(page, '#alt-1-info', 'Producer');
+  test('4b. Hold-to-delete the currently active slot also clears the LT itself', async ({ page }) => {
+    await setLtEntry(page, 1, 'Eve', 'Architect');
+    await saveMemorySlot(page, 'alt-1-slot-4');
+    await expect(page.locator('#alt-1-slot-4')).toHaveClass(/active-slot/);
+
+    await holdDeleteMemorySlot(page, 'alt-1-slot-4');
+
+    // The slot that was showing on the LT got deleted — the LT's own
+    // selection (not just the slot shortcut) must clear too.
+    await expect(page.locator('#alt-1-entry-picker')).toHaveValue('');
+    await expect(page.locator('#alt-1-name')).toHaveValue('');
+  });
+
+  test('5. Active-slot class is added when the picker matches a saved slot', async ({ page }) => {
+    await setLtEntry(page, 1, 'Frank', 'Producer');
     await saveMemorySlot(page, 'alt-1-slot-5');
 
     // The matching slot should gain the active-slot class.
@@ -151,28 +162,25 @@ test.describe('Memory Slots – LT1', () => {
   });
 
   test('5b. Active-slot class is removed after clean-inputs', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-1-name', 'Grace');
-    await fillAndTrigger(page, '#alt-1-info', 'Writer');
+    await setLtEntry(page, 1, 'Grace', 'Writer');
     await saveMemorySlot(page, 'alt-1-slot-6');
 
     await expect(page.locator('#alt-1-slot-6')).toHaveClass(/active-slot/);
 
-    await page.evaluate(() => {
-      const btn = document.getElementById('alt-1-clean-inputs');
-      if (btn) btn.click();
-    });
-    await page.waitForTimeout(300);
+    await page.locator('#alt-1-clean-inputs').click();
 
-    // After clean-inputs, the name and info fields must be empty.
+    // After clean-inputs, the picker and its derived fields must be empty...
+    await expect(page.locator('#alt-1-entry-picker')).toHaveValue('');
     await expect(page.locator('#alt-1-name')).toHaveValue('');
     await expect(page.locator('#alt-1-info')).toHaveValue('');
-    // Note: active-slot removal depends on 'input' events which are triggered
-    // by manual typing but not by programmatic clear — this reflects app behavior.
+    // ...and since clean-inputs now dispatches a real "change" event on the
+    // picker (rather than only touching the old free-text inputs), the slot
+    // that no longer matches correctly loses its active-slot class too.
+    await expect(page.locator('#alt-1-slot-6')).not.toHaveClass(/active-slot/);
   });
 
   test('5c. Saved slot gets "stored" class; empty slot does not', async ({ page }) => {
-    await fillAndTrigger(page, '#alt-1-name', 'Henry');
-    await fillAndTrigger(page, '#alt-1-info', 'Editor');
+    await setLtEntry(page, 1, 'Henry', 'Editor');
     await saveMemorySlot(page, 'alt-1-slot-7');
 
     await expect(page.locator('#alt-1-slot-7')).toHaveClass(/stored/);

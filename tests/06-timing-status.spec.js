@@ -22,6 +22,7 @@ const {
   openControlPanel,
   expandPanel,
   fillAndTrigger,
+  setLtEntry,
   saveMemorySlot,
   getStoredValue,
 } = require('./helpers');
@@ -118,8 +119,7 @@ test.describe('Timing And Status', () => {
   test('4. Emitting an active slot/status event adds active class to panel', async ({ page }) => {
     await page.locator('#lower-thirds-masterswitch').check({ force: true });
     await page.locator('#lower-thirds-switch1').check({ force: true });
-    await fillAndTrigger(page, '#alt-1-name', 'Test');
-    await fillAndTrigger(page, '#alt-1-info', 'Info');
+    await setLtEntry(page, 1, 'Test', 'Info');
 
     await page.evaluate(() => {
       var runtime = window.ModularRuntime;
@@ -204,12 +204,10 @@ test.describe('Timing And Status', () => {
 
   test('5. Autoload: advancing to next slot works when inactiveIsOn fires', async ({ page }) => {
     // Setup: save two slots and enable autoload.
-    await fillAndTrigger(page, '#alt-1-name', 'First');
-    await fillAndTrigger(page, '#alt-1-info', 'Slot');
+    await setLtEntry(page, 1, 'First', 'Slot');
     await saveMemorySlot(page, 'alt-1-slot-1');
 
-    await fillAndTrigger(page, '#alt-1-name', 'Second');
-    await fillAndTrigger(page, '#alt-1-info', 'Slot');
+    await setLtEntry(page, 1, 'Second', 'Slot');
     await saveMemorySlot(page, 'alt-1-slot-2');
 
     // Load slot 1 so it is the "current" slot.
