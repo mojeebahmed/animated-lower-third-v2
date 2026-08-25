@@ -1,6 +1,8 @@
 # Content Library — Design Plan
 
-Status: **planning, not yet implemented**
+Status: **Phase 1 (library data + CRUD UI) implemented.** Phases 2–7 (browser
+source resolution, LT slot picker rework, quick-add/edit shortcut, cleanup,
+test restructure) not yet started.
 
 Scope decided with the user (2026-08-25):
 - **Library-only.** An LT slot always references a library entry — no more typing a name/info directly into an LT that gets snapshotted independently.
@@ -120,7 +122,7 @@ This does touch the plugin contract, since "what a slot stores" changes shape pe
 
 Doing this as one big change is risky to verify. I'd split it:
 
-1. **Library data + CRUD UI only** (no LT integration yet). Ship the standalone Library section, add/edit/delete entries, persisted to `globals.library.entries`. Fully testable in isolation — no existing behavior touched.
+1. ✅ **Library data + CRUD UI only** (no LT integration yet). Shipped: `#library-panel` (standalone collapsible, above the LT panels), `core/js/control-panel-library.global.js` (add/edit/hold-to-delete, persisted to `globals.library.entries`), `common/css/content-library.css`. Covered by `tests/17-content-library.spec.js` (7 tests). No existing behavior touched — full suite (121/121) green.
 2. **Browser source resolution.** `syncLibrary()` + render-time `entryId → data` resolution, but LTs still driven by today's free-typed settings in parallel (dead code path, not yet wired to the UI) — this de-risks the sync/resolve logic before touching the control panel's slot UI.
 3. **Single-person slot picker rework.** Replace single-person's free-text name/info entry + memory slots with the library-reference picker. This is the first component to lose free-typing — smallest surface area to verify end-to-end (control panel picker → storage → browser source render).
 4. **Two-person slot picker rework.** Same as (3) but with the left/right pair shape — done second since it's strictly more complex (two selects, two resolved entries, duplicate-entry case).

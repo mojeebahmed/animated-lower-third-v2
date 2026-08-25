@@ -10,6 +10,7 @@
 	<link rel="stylesheet" href="../common/css/style-control_panel.css">		<!-- Shared control panel CSS framework -->
 		<link rel="stylesheet" href="../common/css/shared-utilities.css">
 		<link rel="stylesheet" href="../common/css/cp-icons.css">
+		<link rel="stylesheet" href="../common/css/content-library.css">
 		<script src="../vendor/js/jquery.js"></script>
 		<script src="../vendor/js/jscolor.js"></script>
 		<script src="../vendor/js/jquery-ui.js"></script>
@@ -128,6 +129,30 @@
 					</div>
 			</div>
 
+			<!-- Content Library: a global, LT-independent list of saved people/text
+			     entries. LT slots reference entries here instead of storing their
+			     own free-typed text (see CONTENT-LIBRARY-PLAN.md). -->
+			<div id="library-panel">
+				<div class="main-title">
+					<div>Content Library</div>
+				</div>
+				<label class="accordion"></label>
+				<div id="library-content" class="hidable">
+					<ul id="library-list"></ul>
+					<div id="library-empty-message" class="library-empty-message">No entries yet — add one below.</div>
+					<div id="library-form-row" class="library-form-row">
+						<input type="text" id="library-name-input" class="library-input" placeholder="Name" maxlength="60">
+						<input type="text" id="library-info-input" class="library-input" placeholder="Title / Info" maxlength="80">
+						<button type="button" id="library-save-btn" class="config-btn library-save-btn" title="Add entry">
+							<div class="icon icon-plus"></div>
+						</button>
+						<button type="button" id="library-cancel-btn" class="config-btn library-cancel-btn hide" title="Cancel edit">
+							<div class="icon icon-cross"></div>
+						</button>
+					</div>
+				</div>
+			</div>
+
 			<div id="sortable"></div>
 
 			<!-- Logo image popup -->
@@ -201,6 +226,7 @@
 		<script src="../core/js/control-panel-panel-loader.global.js"></script>
 		<script src="../core/js/control-panel-composition.global.js"></script>
 		<script src="../core/js/control-panel-dynamic-bridge.js"></script>
+		<script src="../core/js/control-panel-library.global.js"></script>
 		<script src="../core/js/control-panel-global-ui.global.js"></script>
 	</body>
 </html>

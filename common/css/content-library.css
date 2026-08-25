@@ -1,0 +1,110 @@
+/* ── Content Library ─────────────────────────────────────────────────────
+   Standalone collapsible section (sibling to "Main settings" and the LT
+   panels) listing saved people/text entries. LT slots reference these
+   entries instead of storing their own free-typed text.
+   See CONTENT-LIBRARY-PLAN.md. */
+
+#library-panel {
+  box-shadow: inset 0px 0px 5px 0px rgb(0 0 0 / 20%);
+  border: var(--obs-panel-border);
+  border-radius: var(--element-radius);
+  padding: 5px;
+  margin: 0 5px 15px;
+}
+#library-panel .main-title {
+  width: 275px;
+}
+#library-panel > .accordion {
+  float: right;
+}
+
+#library-content.hidable {
+  clear: both;
+}
+
+#library-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 3px;
+  background: var(--obs-field-background);
+}
+
+.library-entry-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  overflow: hidden;
+}
+.library-entry-name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.library-entry-info {
+  color: #999;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.library-entry-edit,
+.library-entry-delete {
+  cursor: pointer;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.library-entry-edit .icon,
+.library-entry-delete .icon {
+  width: 11px;
+  height: 11px;
+}
+.library-entry.deleting .library-entry-delete .icon {
+  background-color: var(--main-color, #d54141);
+}
+
+.library-empty-message {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #999;
+  text-align: center;
+}
+
+.library-form-row {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+.library-input {
+  flex: 1;
+  min-width: 0;
+}
+.library-save-btn,
+.library-cancel-btn {
+  flex-shrink: 0;
+}
+.library-cancel-btn.hide {
+  display: none;
+}
+
+.library-entry.editing {
+  outline: 1px solid var(--main-color);
+}
