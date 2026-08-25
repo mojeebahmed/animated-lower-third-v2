@@ -9,7 +9,8 @@
   border: var(--obs-panel-border);
   border-radius: var(--element-radius);
   padding: 5px;
-  margin: 0 5px 15px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
 }
 #library-panel .main-title {
   width: 275px;
@@ -97,11 +98,26 @@
   flex: 1;
   min-width: 0;
 }
-.library-save-btn,
-.library-cancel-btn {
+/* IDs, not classes: ".panel button" (specificity 0,1,1) otherwise beats a
+   plain ".library-save-btn" class rule (0,1,0) and wins the cascade, which
+   is exactly what claimed the whole flex row and squeezed the name/info
+   inputs down to nothing. */
+#library-save-btn,
+#library-cancel-btn {
   flex-shrink: 0;
+  width: 23px;
+  height: 23px;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
-.library-cancel-btn.hide {
+/* #library-cancel-btn (id) beats a plain class rule, so this needs the id
+   too, or #library-save-btn/#library-cancel-btn's own `display: flex` above
+   (specificity 1,0,0) would always win over a "hide" class rule alone
+   (0,2,0) regardless of source order. */
+#library-cancel-btn.hide {
   display: none;
 }
 
