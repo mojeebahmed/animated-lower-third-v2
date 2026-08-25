@@ -1,8 +1,9 @@
 # Content Library — Design Plan
 
-Status: **Phase 1 (library data + CRUD UI) implemented.** Phases 2–7 (browser
-source resolution, LT slot picker rework, quick-add/edit shortcut, cleanup,
-test restructure) not yet started.
+Status: **Phases 1–2 (library data + CRUD UI; browser source resolution)
+implemented.** Phases 3–7 (LT slot picker rework for single-person and
+two-person, quick-add/edit shortcut, dead-code cleanup, test restructure)
+not yet started.
 
 Scope decided with the user (2026-08-25):
 - **Library-only.** An LT slot always references a library entry — no more typing a name/info directly into an LT that gets snapshotted independently.
@@ -123,7 +124,7 @@ This does touch the plugin contract, since "what a slot stores" changes shape pe
 Doing this as one big change is risky to verify. I'd split it:
 
 1. ✅ **Library data + CRUD UI only** (no LT integration yet). Shipped: `#library-panel` (standalone collapsible, above the LT panels), `core/js/control-panel-library.global.js` (add/edit/hold-to-delete, persisted to `globals.library.entries`), `common/css/content-library.css`. Covered by `tests/17-content-library.spec.js` (7 tests). No existing behavior touched — full suite (121/121) green.
-2. **Browser source resolution.** `syncLibrary()` + render-time `entryId → data` resolution, but LTs still driven by today's free-typed settings in parallel (dead code path, not yet wired to the UI) — this de-risks the sync/resolve logic before touching the control panel's slot UI.
+2. ✅ **Browser source resolution.** Shipped: `bootstrap-browser.js` gains `syncLibrary()` (same storage-event + poll pattern as custom fonts) and exposes `window.modularLowerThird.library.{getEntries, resolveEntry}`. Not called from the render path yet — no LT slot references a library entry until phase 3/4 — so tested directly against the exposed API. Verified live: fresh-load resolution, live edit propagation, deletion → `null`, unknown/empty id → `null`. Covered by `tests/18-library-sync.spec.js` (4 tests). Full suite (125/125) green.
 3. **Single-person slot picker rework.** Replace single-person's free-text name/info entry + memory slots with the library-reference picker. This is the first component to lose free-typing — smallest surface area to verify end-to-end (control panel picker → storage → browser source render).
 4. **Two-person slot picker rework.** Same as (3) but with the left/right pair shape — done second since it's strictly more complex (two selects, two resolved entries, duplicate-entry case).
 5. **Quick-add/quick-edit shortcut.** Wire the "+"/"✎" buttons once both components' pickers exist, since it needs to know which component's picker triggered it (to know whether to return focus to a single slot or a left/right pair).

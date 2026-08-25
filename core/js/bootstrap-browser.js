@@ -718,12 +718,78 @@
   // processes (mirrors the slot-update relay polling below).
   setInterval(syncCustomFonts, 1000);
 
+  // ── Content Library (CONTENT-LIBRARY-PLAN.md, phase 2) ────────────────────
+  // Resolution only, for now: the library is kept in sync here so a later
+  // phase can have a slot reference a library entryId and resolve it to
+  // {name, info} at render time. Nothing calls resolveLibraryEntry() from the
+  // actual render path yet — no LT slot references entries until phase 3/4 —
+  // so this has no user-visible effect today. It's built and tested in
+  // isolation first to de-risk the sync/resolve logic before phase 3 wires
+  // slot pickers into it.
+  //
+  // The control panel resolves nothing itself: it only ever writes entryIds
+  // into a slot's settings. This mirrors how styleId -> style plugin is
+  // already resolved here rather than by the control panel, keeping "browser
+  // source renders, control panel edits" a clean boundary — and it means an
+  // entry edited in the library propagates to every LT already showing it
+  // without a slot/update event, the same way a custom font applies live.
+  var LIBRARY_STORAGE_KEY = "globals.library.entries";
+  var libraryEntries = [];
+  var libraryById = {};
+
+  function indexLibrary(entries) {
+    libraryEntries = Array.isArray(entries) ? entries : [];
+    libraryById = {};
+    libraryEntries.forEach(function (entry) {
+      if (entry && entry.id) {
+        libraryById[entry.id] = entry;
+      }
+    });
+  }
+
+  function syncLibrary() {
+    var raw;
+    try {
+      raw = localStorage.getItem(LIBRARY_STORAGE_KEY);
+      indexLibrary(raw ? JSON.parse(raw) : []);
+    } catch (_err) {
+      indexLibrary([]);
+    }
+  }
+
+  // Returns the resolved {id, type, name, info, ...} entry, or null if
+  // entryId is empty/unset or no longer exists in the library (e.g. it was
+  // deleted) — the null case is what makes a slot referencing a deleted
+  // entry fall back to empty per CONTENT-LIBRARY-PLAN.md §4.
+  function resolveLibraryEntry(entryId) {
+    if (!entryId) {
+      return null;
+    }
+    return libraryById[entryId] || null;
+  }
+
+  syncLibrary();
+
+  window.addEventListener("storage", function (e) {
+    if (e && e.key === LIBRARY_STORAGE_KEY) {
+      syncLibrary();
+    }
+  });
+
+  setInterval(syncLibrary, 1000);
+
   window.modularLowerThird = {
     registry: registry,
     store: store,
     bus: bus,
     slotRuntime: slotRuntime,
-    getStyleId: getStyleId
+    getStyleId: getStyleId,
+    library: {
+      getEntries: function () {
+        return libraryEntries.slice();
+      },
+      resolveEntry: resolveLibraryEntry
+    }
   };
 
   }
