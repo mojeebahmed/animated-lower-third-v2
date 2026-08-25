@@ -644,6 +644,80 @@
     applyStyleVariablesForSlot({}, slot.id);
   });
 
+  // ── Custom fonts ────────────────────────────────────────────────────────
+  // The control panel's "Custom Font" section (Show More > Customs) lets an
+  // operator paste an @import/@font-face rule and pick it in a slot's font
+  // dropdown. That rule has to actually be injected into this document's
+  // <head> for the font to render — the dropdown alone only ever supplies a
+  // font-family *name* via the --slot-font CSS variable. Previously nothing
+  // read/injected the saved font CSS here, so custom fonts silently fell
+  // back to the system font.
+  //
+  // Font data is written directly to localStorage by the control panel
+  // (globals.customFonts / globals.fontNameAdded.N / globals.fontUrlAdded.N)
+  // the moment "Add" is clicked — no BroadcastChannel event needed. Since a
+  // `storage` event fires in every *other* same-origin document (not the one
+  // that made the write), listening for it here is enough to pick up fonts
+  // added after this page has already loaded; polling is a fallback for
+  // hosts that don't deliver `storage` reliably across processes.
+  var _injectedFontKeys = {};
+
+  function injectFontCss(name, rawCss) {
+    var css = String(rawCss || "")
+      .replace(/^\s*<style>\s*/i, "")
+      .replace(/\s*<\/style>\s*$/i, "");
+    var styleEl;
+    if (!css) {
+      return;
+    }
+    styleEl = document.createElement("style");
+    styleEl.setAttribute("data-custom-font", name || "");
+    styleEl.textContent = css;
+    document.head.appendChild(styleEl);
+  }
+
+  function syncCustomFonts() {
+    var storageUtils = window.ControlPanelStorageUtils;
+    var readGlobal = storageUtils && storageUtils.storageReadGlobalKey;
+    var count;
+    var i;
+    var name;
+    var css;
+
+    if (typeof readGlobal !== "function") {
+      return;
+    }
+
+    count = Number(readGlobal("customFonts")) || 0;
+    for (i = 1; i <= count; i++) {
+      name = readGlobal("font-name-added-" + i);
+      css = readGlobal("font-url-added-" + i);
+      if (!name || !css || _injectedFontKeys[i] === css) {
+        continue;
+      }
+      _injectedFontKeys[i] = css;
+      injectFontCss(name, css);
+    }
+  }
+
+  syncCustomFonts();
+
+  window.addEventListener("storage", function (e) {
+    var key = e && e.key;
+    if (!key) {
+      return;
+    }
+    if (key === "globals.customFonts" || key === "customFonts" ||
+        key.indexOf("globals.fontNameAdded.") === 0 || key.indexOf("globals.fontUrlAdded.") === 0 ||
+        key.indexOf("font-name-added-") === 0 || key.indexOf("font-url-added-") === 0) {
+      syncCustomFonts();
+    }
+  });
+
+  // Some host environments do not reliably deliver `storage` events across
+  // processes (mirrors the slot-update relay polling below).
+  setInterval(syncCustomFonts, 1000);
+
   window.modularLowerThird = {
     registry: registry,
     store: store,
