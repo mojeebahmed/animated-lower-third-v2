@@ -74,6 +74,16 @@ body.browser-source.lower-thirds{
               0px 0px 12px 0px rgb(0,149,255);
   border-radius: 3px;
 }
+/* Clearfix: without this, the floated .accordion/.more-global toggle
+   buttons don't contribute to this container's height, so it collapses
+   and lets floated toggles from later slot panels overlap/intercept
+   clicks on earlier ones (e.g. #global-more-toggle unclickable). */
+#alt-main-config-content::after,
+[id$="-config-content"]::after {
+  content: "";
+  display: table;
+  clear: both;
+}
 .main-title{
   width: 275px;
   position: absolute;

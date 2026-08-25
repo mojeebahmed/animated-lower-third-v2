@@ -32,6 +32,33 @@
       }
     }
 
+    // #global-more-toggle and #global-more-settings live inside
+    // #global-configuration (a ".hidable" accordion panel collapsed to
+    // max-height:0 by default). Expanding the "Show More" panel is useless
+    // unless the ancestor is also expanded to make room for it — previously
+    // that only happened if the user separately clicked the outer
+    // (unlabeled) accordion arrow first. Manage it here instead so "Show
+    // More" works on its own.
+    function ensureGlobalConfigExpanded() {
+      if (!globalConfig) { return; }
+      globalConfig.style.maxHeight = globalConfig.scrollHeight + "px";
+      var outerAccordion = globalConfig.previousElementSibling;
+      if (outerAccordion && outerAccordion.classList.contains("accordion")) {
+        outerAccordion.classList.add("active");
+      }
+    }
+
+    function collapseGlobalConfigIfNotPinned() {
+      if (!globalConfig) { return; }
+      var outerAccordion = globalConfig.previousElementSibling;
+      var pinnedOpen = outerAccordion && outerAccordion.classList.contains("accordion") && outerAccordion.classList.contains("active");
+      if (!pinnedOpen) {
+        globalConfig.style.maxHeight = null;
+      } else {
+        refreshHeights();
+      }
+    }
+
     function openGlobalTab(tabName) {
       var links = morePanel.querySelectorAll(".global-tablinks");
       var contents = morePanel.querySelectorAll(".global-tabcontent");
@@ -82,12 +109,12 @@
       moreToggle.classList.toggle("active", globalMoreExpanded);
       if (!globalMoreExpanded) {
         morePanel.style.display = "none";
-        refreshHeights();
+        collapseGlobalConfigIfNotPinned();
         return;
       }
       morePanel.style.display = "block";
       openGlobalTab("appearance");
-      refreshHeights();
+      ensureGlobalConfigExpanded();
     }, true);
   }
 
