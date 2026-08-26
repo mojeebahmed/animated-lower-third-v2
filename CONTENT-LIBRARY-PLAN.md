@@ -1,8 +1,8 @@
 # Content Library — Design Plan
 
-Status: **Phases 1–5 (library data + CRUD UI; browser source resolution;
-single-person and two-person slot pickers; quick-add/edit) implemented.**
-Phases 6–7 (dead-code cleanup, test restructure) not yet started.
+Status: **Phases 1–6 (library data + CRUD UI; browser source resolution;
+single-person and two-person slot pickers; quick-add/edit; dead-code cleanup)
+implemented.** Phase 7 (test restructure) not yet started.
 
 Scope decided with the user (2026-08-25):
 - **Library-only.** An LT slot always references a library entry — no more typing a name/info directly into an LT that gets snapshotted independently.
@@ -132,7 +132,13 @@ Doing this as one big change is risky to verify. I'd split it:
    - Two-person tracks edit state independently per side (`editingBySide`), so editing left doesn't disable or affect right.
    - `applyEntryToDisplay()` no-ops while a side is mid-edit, so an unrelated library change elsewhere can't clobber in-progress typing.
    Verified live (both single- and two-person): add opens/focuses correctly and resets an in-progress edit; inline edit enables/disables the right fields, saves to the shared entry (confirmed visible in the Library list and on a *different* LT referencing the same entry), and cancel correctly reverts without persisting. Covered by `tests/21-quick-add-edit.spec.js` (7 tests).
-6. **Remove now-dead code**: old `checkSlotsLocal`/free-text memory-slot save logic, old `alt-N-name`/`alt-N-info` input persistence, etc.
+6. ✅ **Removed dead code left over from before the single/two-person split and the entryId rework:**
+   - Single-person's panel HTML carried a copy-pasted, permanently-hidden `#alt-1-right-person` block (`.storable` right-name/right-info inputs, a right logo preview) — single-person never toggles `.two-person-only.is-hidden` visible, so these inputs silently persisted/read localStorage for fields the operator could never see or use. Removed entirely.
+   - Each of single-person's 10 memory-slot `<li>` elements also carried leftover `.stored-right-name`/`.stored-right-info` divs from the same copy-paste — always-empty, written on every slot save, read by nothing (only `.stored-entry-id` matters now). Removed.
+   - `core/js/control-panel-utils.js`'s `getMemorySlotState`/`memorySlotMatches`/`findNextMemorySlotNumber` — the old free-text-name/info "find next slot" implementation, fully superseded by each component's own local entryId-based `jumpNextSlotLocal` (phase 3/4). Confirmed no callers anywhere (repo-wide grep, no test references) and removed along with their exports.
+   - Verified two-person's own `#alt-2-right-person` block is legitimately live (toggled visible via `rightPersonGroup.classList.remove("is-hidden")`) — left untouched.
+   - Confirmed (again) no per-slot custom-logo remnants anywhere.
+   Full suite green (155/155) after removal.
 7. **Test restructure for memory slots** (per our earlier conversation) — write the generic per-component contract tests fresh at this point, against final behavior, rather than before.
 
 Each phase should land as its own commit with the full suite green, same discipline as the last few fixes.

@@ -218,31 +218,20 @@
 								<div style="clear:both"></div>
 							</div>
 						</div>
-						<div id="alt-1-right-person" class="person-edit-group two-person-only is-hidden">
-							<div class="person-role">R</div>
-							<div class="logo-container" onclick="openLogoPopup('alt-1-right-logo-preview', 'alt-1-logo-default')">
-								<img id="alt-1-right-logo-preview" class="logo-storable alt-logo-preview" >
-							</div>
-							<div class="textfields-container">
-								<input class="storable" type="text" id="alt-1-right-name" placeholder="Right Name" tabindex="6">
-								<input class="storable" type="text" id="alt-1-right-info" placeholder="Right Info" tabindex="7">
-								<div style="clear:both"></div>
-							</div>
-						</div>
 					</div>
 					<div class="panel-bottom">
 						<div id="alt-1-clean-inputs" class="clean"><div class="icon icon-cross"></div></div>
 						<ul id="alt-1-memory-slots">
-							<li id="alt-1-slot-1"><div class="slot-number">1</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-1"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-1"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-1"></div></li>
-							<li id="alt-1-slot-2"><div class="slot-number">2</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-2"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-2"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-2"></div></li>
-							<li id="alt-1-slot-3"><div class="slot-number">3</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-3"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-3"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-3"></div></li>
-							<li id="alt-1-slot-4"><div class="slot-number">4</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-4"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-4"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-4"></div></li>
-							<li id="alt-1-slot-5"><div class="slot-number">5</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-5"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-5"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-5"></div></li>
-							<li id="alt-1-slot-6"><div class="slot-number">6</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-6"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-6"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-6"></div></li>
-							<li id="alt-1-slot-7"><div class="slot-number">7</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-7"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-7"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-7"></div></li>
-							<li id="alt-1-slot-8"><div class="slot-number">8</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-8"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-8"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-8"></div></li>
-							<li id="alt-1-slot-9"><div class="slot-number">9</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-9"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-9"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-9"></div></li>
-							<li id="alt-1-slot-10"><div class="slot-number">10</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-10"></div><div class="slot-storable stored-right-name" id="alt-1-right-name-10"></div><div class="slot-storable stored-right-info" id="alt-1-right-info-10"></div></li>
+							<li id="alt-1-slot-1"><div class="slot-number">1</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-1"></div></li>
+							<li id="alt-1-slot-2"><div class="slot-number">2</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-2"></div></li>
+							<li id="alt-1-slot-3"><div class="slot-number">3</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-3"></div></li>
+							<li id="alt-1-slot-4"><div class="slot-number">4</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-4"></div></li>
+							<li id="alt-1-slot-5"><div class="slot-number">5</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-5"></div></li>
+							<li id="alt-1-slot-6"><div class="slot-number">6</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-6"></div></li>
+							<li id="alt-1-slot-7"><div class="slot-number">7</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-7"></div></li>
+							<li id="alt-1-slot-8"><div class="slot-number">8</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-8"></div></li>
+							<li id="alt-1-slot-9"><div class="slot-number">9</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-9"></div></li>
+							<li id="alt-1-slot-10"><div class="slot-number">10</div><div class="slot-storable stored-entry-id" id="alt-1-entry-id-10"></div></li>
 						</ul>
 						<div class="time-bar">
 							<div id="alt-1-active-time-monitor">0</div>

@@ -166,66 +166,10 @@
     return "original-style-1";
   }
 
-  function getMemorySlotState(slotEl) {
-    var slotNumberEl = slotEl && slotEl.querySelector ? slotEl.querySelector(".slot-number") : null;
-    var storedName = slotEl && slotEl.querySelector ? slotEl.querySelector(".stored-name") : null;
-    var storedInfo = slotEl && slotEl.querySelector ? slotEl.querySelector(".stored-info") : null;
-    var storedRightName = slotEl && slotEl.querySelector ? slotEl.querySelector(".stored-right-name") : null;
-    var storedRightInfo = slotEl && slotEl.querySelector ? slotEl.querySelector(".stored-right-info") : null;
-    var state = {
-      slotNumber: slotNumberEl ? Number(slotNumberEl.textContent) : 0,
-      name: storedName ? storedName.textContent : "",
-      info: storedInfo ? storedInfo.textContent : "",
-      rightName: storedRightName ? storedRightName.textContent : "",
-      rightInfo: storedRightInfo ? storedRightInfo.textContent : ""
-    };
-
-    state.empty = !state.name && !state.info && !state.rightName && !state.rightInfo;
-    return state;
-  }
-
-  function memorySlotMatches(currentValues, slotState) {
-    var values = currentValues || {};
-    var state = slotState || {};
-    var leftMatches = values.name === state.name && values.info === state.info;
-    var rightMatches = true;
-
-    if (values.hasRightFields) {
-      rightMatches = values.rightName === state.rightName && values.rightInfo === state.rightInfo;
-    }
-
-    return !state.empty && leftMatches && rightMatches;
-  }
-
-  function findNextMemorySlotNumber(slotElements, currentValues) {
-    var findNext = false;
-    var findFirst = false;
-    var firstStoredSlot = 0;
-    var nextSlotNum = 0;
-    var toLoad = 0;
-
-    Array.prototype.forEach.call(slotElements || [], function (slotEl) {
-      var state = getMemorySlotState(slotEl);
-      if (!findFirst && !state.empty) {
-        findFirst = true;
-        firstStoredSlot = state.slotNumber;
-      }
-      if (memorySlotMatches(currentValues, state)) {
-        findNext = true;
-        nextSlotNum = state.slotNumber + 1;
-      }
-      if (findNext && state.slotNumber === nextSlotNum && !state.empty) {
-        findNext = false;
-        toLoad = state.slotNumber;
-      }
-      if (findNext && (nextSlotNum > 10 || state.empty)) {
-        findNext = false;
-        toLoad = firstStoredSlot;
-      }
-    });
-
-    return toLoad;
-  }
+  // getMemorySlotState/memorySlotMatches/findNextMemorySlotNumber (old
+  // free-text name/info "find next slot" logic) removed — superseded by each
+  // component's own local entryId-based jumpNextSlotLocal
+  // (CONTENT-LIBRARY-PLAN.md phase 6).
 
   function syncBorderControls(elements) {
     var refs = elements || {};
@@ -717,9 +661,6 @@
     getCachedEventBus: getCachedEventBus,
     colorToCSS: colorToCSS,
     styleIdFromStyle: styleIdFromStyle,
-    getMemorySlotState: getMemorySlotState,
-    memorySlotMatches: memorySlotMatches,
-    findNextMemorySlotNumber: findNextMemorySlotNumber,
     syncBorderControls: syncBorderControls,
     updateCustomTimeIndicators: updateCustomTimeIndicators,
     updateTimeMonitors: updateTimeMonitors,
