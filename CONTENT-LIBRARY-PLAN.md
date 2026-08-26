@@ -1,8 +1,8 @@
 # Content Library — Design Plan
 
-Status: **Phases 1–6 (library data + CRUD UI; browser source resolution;
-single-person and two-person slot pickers; quick-add/edit; dead-code cleanup)
-implemented.** Phase 7 (test restructure) not yet started.
+Status: **All phases (1–7) implemented:** library data + CRUD UI; browser
+source resolution; single-person and two-person slot pickers; quick-add/edit;
+dead-code cleanup; generic per-component memory-slot contract tests.
 
 Scope decided with the user (2026-08-25):
 - **Library-only.** An LT slot always references a library entry — no more typing a name/info directly into an LT that gets snapshotted independently.
@@ -139,7 +139,7 @@ Doing this as one big change is risky to verify. I'd split it:
    - Verified two-person's own `#alt-2-right-person` block is legitimately live (toggled visible via `rightPersonGroup.classList.remove("is-hidden")`) — left untouched.
    - Confirmed (again) no per-slot custom-logo remnants anywhere.
    Full suite green (155/155) after removal.
-7. **Test restructure for memory slots** (per our earlier conversation) — write the generic per-component contract tests fresh at this point, against final behavior, rather than before.
+7. ✅ **Test restructure for memory slots.** `tests/05-memory-slots.spec.js` used to carry two near-identical describe blocks (LT1 vs. LT2) asserting the same save/load/delete/active-slot/stored-class behavior with different selectors — exactly the "generic per-component contract" this phase was meant to fix, written before final behavior settled. Replaced with a single parametrized contract: a small per-component config (picker/field selectors, slot-id builder, entry-reference locators, a `setEntry` closure that knows single- vs. paired-entry shape) drives one shared set of 9 tests, run once per component. Genuinely non-generic behavior (single vs. paired entry references, "edit in place" binding, cross-side independence) already lived in `tests/19`/`tests/20` and was left untouched there — this pass only removed the *duplicated* generic coverage. The one LT1-specific cross-page browser-sync assertion stayed as its own small describe block (it exercises the BroadcastChannel/localStorage sync path via a slot load, not slot mechanics, so it doesn't fit the generic contract or `tests/12`). Full suite green (156/156, 1 pre-existing unrelated flake).
 
 Each phase should land as its own commit with the full suite green, same discipline as the last few fixes.
 
