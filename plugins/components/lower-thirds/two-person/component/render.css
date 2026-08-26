@@ -36,24 +36,17 @@
   display: none;
 }
 
+/* Always space-between: left person on the left, right person on the
+   right. No left/center/right alignment variant, unlike single-person —
+   with two people always shown, "aligning the whole LT" has no
+   meaningful effect (the render.global.js update() function never sets
+   a left/center/right class on the root any more). */
 .component-two-person .tp-stage {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 2rem;
   width: 100%;
-}
-
-.component-two-person.left .tp-stage {
-  justify-content: flex-start;
-}
-
-.component-two-person.center .tp-stage {
-  justify-content: center;
-}
-
-.component-two-person.right .tp-stage {
-  justify-content: flex-end;
 }
 
 .component-two-person .tp-person {

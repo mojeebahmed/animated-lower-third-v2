@@ -158,10 +158,14 @@ input#alt-2-right-info.library-entry-display:not(:disabled) {
 
 /* LT2 "add new library entry" button — a single shared button (not per
    side: one add button each looked redundant/odd), in its own row above
-   the left/first picker only, not in the panel header (which collided
-   visually with the existing accordion "+"/expand affordance at the
-   top-right of every LT). This row is meant to grow into a fuller action
-   bar later. */
+   the left/first person's whole block (logo + picker), not inside its
+   .textfields-container: that made the row's height push just the
+   picker/fields down while the sibling .logo-container (a flex-row
+   sibling, not a child) stayed put, visually detaching the logo from
+   the picker it belongs next to. Also not in the panel header, which
+   collided visually with the existing accordion "+"/expand affordance
+   at the top-right of every LT. This row is meant to grow into a
+   fuller action bar later. */
 #alt-2-entry-add {
   width: auto;
   height: auto;

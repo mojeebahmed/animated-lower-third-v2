@@ -39,7 +39,7 @@
 								<div>
 									<div class="input-icon icon icon-paint-brush"></div>
 									<div class="number-input">
-										<input id="alt-1-style" class="storable" min="1" max="3" name="quantity" value="1" type="number" placeholder="1" readonly>
+										<input id="alt-1-style" class="storable" min="1" max="4" name="quantity" value="1" type="number" placeholder="1" readonly>
 										<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
 										<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
 									</div>
@@ -169,17 +169,17 @@
 						</div>
 					</div>
 					<div class="first-edit-container">
+						<div class="library-action-bar">
+							<button type="button" class="library-entry-add-header" id="alt-1-entry-add" title="Add new library entry">
+								<div class="icon-btn icon icon-plus"></div>
+							</button>
+						</div>
 						<div class="person-edit-group">
 							<div class="person-role">L</div>
 							<div class="logo-container" onclick="openLogoPopup('alt-1-logo-preview', 'alt-1-logo-default')">
 								<img id="alt-1-logo-preview" class="logo-storable alt-logo-preview" >
 							</div>
 							<div class="textfields-container">
-								<div class="library-action-bar">
-									<button type="button" class="library-entry-add-header" id="alt-1-entry-add" title="Add new library entry">
-										<div class="icon-btn icon icon-plus"></div>
-									</button>
-								</div>
 								<div class="library-picker-row">
 									<select class="storable library-entry-picker" id="alt-1-entry-picker" tabindex="4">
 										<option value="">— Select —</option>
@@ -375,13 +375,18 @@
 				});
 			}
 
-			function syncBorderControlsLocal() {
+			function syncBorderControlsLocal(evt) {
 				if (typeof modularUtils.syncBorderControls === "function") {
 					modularUtils.syncBorderControls({
 						thickness: queryBySuffix("-border-thickness"),
 						color: queryBySuffix("-border-color"),
 						thicknessAmount: queryBySuffix("-border-thickness-amount"),
-						borderAppearance: queryBySuffix("-style-border-color-appearance")
+						borderAppearance: queryBySuffix("-style-border-color-appearance"),
+						// Which checkbox the user actually just changed, so both
+						// mirror THAT one's new state rather than getting OR'd back
+						// on by whichever one didn't just change (see
+						// syncBorderControls' comment for why OR-ing was broken).
+						source: evt && evt.target
 					});
 				}
 			}
@@ -396,6 +401,20 @@
 						oneshot: queryBySuffix("-oneshot"),
 						customTimes: queryBySuffix("-custom-times")
 					});
+				}
+			}
+
+			// Shared by the logo checkbox's own "change" handler, the initial
+			// mount-time sync, and applyStyleRestrictionsLocal (below) — that
+			// last caller sets logoCheckbox.checked/.disabled directly (not via
+			// a real user interaction), which never fires a "change" event, so
+			// without this explicit call the logo preview stayed visible/hidden
+			// out of sync with the checkbox after a style change (only a full
+			// reload re-ran the mount-time sync and corrected it).
+			function syncLogoContainerVisibility() {
+				var lc = container ? container.querySelector(".logo-container") : null;
+				if (lc && logoCheckbox) {
+					lc.classList.toggle("hide", logoCheckbox.disabled || !logoCheckbox.checked);
 				}
 			}
 
@@ -434,9 +453,13 @@
 						savedLogo = typeof modularUtils.storageReadByControlId === "function"
 							? modularUtils.storageReadByControlId(logoCheckbox.id)
 							: localStorage.getItem(logoCheckbox.id);
-						if (savedLogo !== null) {
-							logoCheckbox.checked = savedLogo === "true";
-						}
+						// Restore from storage if the user has ever explicitly set
+						// this; otherwise fall back to checked (the checkbox's own
+						// HTML default) rather than leaving whatever the style-2
+						// branch above last forced it to (false) — without this,
+						// leaving style-2 without ever having touched this checkbox
+						// left the logo permanently disabled-looking until reload.
+						logoCheckbox.checked = savedLogo !== null ? savedLogo === "true" : true;
 					}
 					if (logoSizeInput) {
 						logoSizeInput.disabled = style === "3";
@@ -447,6 +470,8 @@
 				if (borderColorAppearance && borderColorAppearance.children[2]) {
 					borderColorAppearance.children[2].classList.toggle("disabled", style === "1");
 				}
+
+				syncLogoContainerVisibility();
 			}
 
 			function clearPanelInputs() {
@@ -1112,7 +1137,14 @@
 				bindAccordionHandlers(container);
 				bindMoreHandlers(container);
 
+				// "change" covers a restored/typed value; "input" covers the
+				// stepper up/down buttons, which only dispatch a synthetic
+				// "input" event (see the delegated click handler above) — style
+				// restrictions (logo enable/disable, etc.) need to re-run on
+				// both, or switching style via the buttons alone leaves stale
+				// restrictions in place until a full page reload.
 				bind(styleInput, "change", applyStyleRestrictionsLocal);
+				bind(styleInput, "input", applyStyleRestrictionsLocal);
 				bind(queryBySuffix("-border-thickness"), "change", syncBorderControlsLocal);
 				bind(queryBySuffix("-border-color"), "change", syncBorderControlsLocal);
 				bind(queryBySuffix("-animation-time"), "input", updateCustomTimeIndicatorsLocal);
@@ -1139,10 +1171,7 @@
 				bind(container, "change", scheduleEmitSlotUpdate);
 
 				// Sync logo-container panel visibility when the logo checkbox changes.
-				bind(logoCheckbox, "change", function () {
-					var lc = container.querySelector(".logo-container");
-					if (lc) { lc.classList.toggle("hide", !logoCheckbox.checked); }
-				});
+				bind(logoCheckbox, "change", syncLogoContainerVisibility);
 
 				// Number input stepper buttons (stepUp/stepDown via onclick) don't fire
 				// native input/change events. Dispatch one during the bubbling phase so
@@ -1244,14 +1273,10 @@
 
 				syncBorderControlsLocal();
 				updateCustomTimeIndicatorsLocal();
+				// applyStyleRestrictionsLocal() calls syncLogoContainerVisibility()
+				// itself, so the initial logo-container visibility is already
+				// correct after this call — no separate sync needed here.
 				applyStyleRestrictionsLocal();
-				// Apply initial logo-container visibility based on stored checkbox state.
-				(function () {
-					var lc = container.querySelector(".logo-container");
-					if (lc && logoCheckbox) {
-						lc.classList.toggle("hide", logoCheckbox.disabled || !logoCheckbox.checked);
-					}
-				}());
 				bindRenameableHandlers();
 
 				// .slot-storable text is handled by loadStorableData above (via the

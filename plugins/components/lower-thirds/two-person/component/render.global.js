@@ -26,7 +26,7 @@
   function mount(container, settings, context) {
     var slotNumber = getSlotNumber(context);
     var root = document.createElement("section");
-    root.className = "component-two-person slot-" + slotNumber + " hide-anim style-1 left";
+    root.className = "component-two-person slot-" + slotNumber + " hide-anim style-1";
     root.id = "lower-third-" + slotNumber;
     root.innerHTML =
       '<div class="tp-stage">' +
@@ -68,14 +68,12 @@
     var leftNode = root.querySelector(".tp-left");
     var rightNode = root.querySelector(".tp-right");
     var styleNum = String(settings.style || "1");
-    var align = settings.align || "left";
 
-    if (align !== "left" && align !== "center" && align !== "right") {
-      align = "left";
-    }
-
-    root.classList.remove("left", "center", "right");
-    root.classList.add(align);
+    // No whole-LT alignment setting for two-person: with two people, the
+    // layout is always left person on the left, right person on the right
+    // (see .tp-stage's justify-content: space-between in render.css) — a
+    // left/center/right class here would just pack both people together
+    // on one side instead of spreading them across the LT.
 
     root.classList.remove("style-1", "style-2", "style-3");
     root.classList.add("style-" + styleNum);

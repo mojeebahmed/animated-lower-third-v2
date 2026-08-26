@@ -26,20 +26,15 @@
 					<div class="hidable">
 						<div class="grid-container">
 							<div class="grid-row">
-								<div>
-									<div class="align-toggle">
-									<input class="radio-storable" id="alt-2-align-left" name="alt-2-align" type="radio" value="left" checked/>
-									<label for="alt-2-align-left" onclick=""><div class="icon icon-aling-left"></div></label>
-									<input class="radio-storable" id="alt-2-align-center" name="alt-2-align" type="radio" value="center" />
-									<label for="alt-2-align-center" onclick=""><div class="icon icon-aling-center"></div></label>
-									<input class="radio-storable" id="alt-2-align-right" name="alt-2-align" type="radio" value="right" />
-									<label for="alt-2-align-right" onclick=""><div class="icon icon-aling-right"></div></label>
-									</div>
-								</div>
+								<!-- No alignment control here (unlike single-person): with two
+								     people, the layout is always left person on the left, right
+								     person on the right (see render.css's .tp-stage
+								     justify-content: space-between) — a whole-LT alignment
+								     setting has no meaningful effect and was removed. -->
 								<div>
 									<div class="input-icon icon icon-paint-brush"></div>
 									<div class="number-input">
-										<input id="alt-2-style" class="storable" min="1" max="3" name="quantity" value="1" type="number" placeholder="1" readonly>
+										<input id="alt-2-style" class="storable" min="1" max="4" name="quantity" value="1" type="number" placeholder="1" readonly>
 										<button onclick="this.parentNode.querySelector('input[type=number]').stepDown()" class="down"></button>
 										<button onclick="this.parentNode.querySelector('input[type=number]').stepUp()" class="up"></button>
 									</div>
@@ -169,17 +164,17 @@
 						</div>
 					</div>
 					<div class="first-edit-container">
+						<div class="library-action-bar">
+							<button type="button" class="library-entry-add-header" id="alt-2-entry-add" title="Add new library entry">
+								<div class="icon-btn icon icon-plus"></div>
+							</button>
+						</div>
 						<div class="person-edit-group">
 							<div class="person-role">L</div>
 							<div class="logo-container" onclick="openLogoPopup('alt-2-logo-preview', 'alt-2-logo-default')">
 								<img id="alt-2-logo-preview" class="logo-storable alt-logo-preview" >
 							</div>
 							<div class="textfields-container">
-								<div class="library-action-bar">
-									<button type="button" class="library-entry-add-header" id="alt-2-entry-add" title="Add new library entry">
-										<div class="icon-btn icon icon-plus"></div>
-									</button>
-								</div>
 								<div class="library-picker-row">
 									<select class="storable library-entry-picker" id="alt-2-entry-picker" tabindex="4">
 										<option value="">— Select —</option>
@@ -324,8 +319,6 @@
 			var styleInput;
 			var logoCheckbox;
 			var logoSizeInput;
-			var alignCenterInput;
-			var alignLeftInput;
 			var slotSwitch;
 			// Tracks which memory slot (if any) the pickers' current selections are
 			// "bound" to — set when a slot is loaded or saved into, cleared only
@@ -421,13 +414,18 @@
 				});
 			}
 
-			function syncBorderControlsLocal() {
+			function syncBorderControlsLocal(evt) {
 				if (typeof modularUtils.syncBorderControls === "function") {
 					modularUtils.syncBorderControls({
 						thickness: queryBySuffix("-border-thickness"),
 						color: queryBySuffix("-border-color"),
 						thicknessAmount: queryBySuffix("-border-thickness-amount"),
-						borderAppearance: queryBySuffix("-style-border-color-appearance")
+						borderAppearance: queryBySuffix("-style-border-color-appearance"),
+						// Which checkbox the user actually just changed, so both
+						// mirror THAT one's new state rather than getting OR'd back
+						// on by whichever one didn't just change (see
+						// syncBorderControls' comment for why OR-ing was broken).
+						source: evt && evt.target
 					});
 				}
 			}
@@ -445,6 +443,21 @@
 				}
 			}
 
+			// Shared by the logo checkbox's own "change" handler, the initial
+			// mount-time sync, and applyStyleRestrictionsLocal (below) — that
+			// last caller sets logoCheckbox.checked/.disabled directly (not via
+			// a real user interaction), which never fires a "change" event, so
+			// without this explicit call the logo previews stayed visible/hidden
+			// out of sync with the checkbox after a style change (only a full
+			// reload re-ran the mount-time sync and corrected it). Toggles both
+			// sides' .logo-container — the single logo checkbox controls both.
+			function syncLogoContainerVisibility() {
+				if (!logoCheckbox) { return; }
+				Array.prototype.forEach.call(container.querySelectorAll(".logo-container"), function (lc) {
+					lc.classList.toggle("hide", logoCheckbox.disabled || !logoCheckbox.checked);
+				});
+			}
+
 			function applyStyleRestrictionsLocal() {
 				var style = styleInput ? String(styleInput.value || "1") : "1";
 				var savedLogo;
@@ -455,18 +468,9 @@
 					return;
 				}
 
-				Array.prototype.forEach.call(container.querySelectorAll('[id$="-align-left"], [id$="-align-center"], [id$="-align-right"]'), function (el) {
-					el.disabled = true;
-				});
-
 				rightPersonGroup = queryBySuffix("-right-person");
 				if (rightPersonGroup) {
 					rightPersonGroup.classList.remove("is-hidden");
-				}
-
-				if (alignCenterInput && alignCenterInput.checked && alignLeftInput) {
-					alignLeftInput.checked = true;
-					$(alignLeftInput).change();
 				}
 
 				if (style === "2") {
@@ -483,9 +487,13 @@
 						savedLogo = typeof modularUtils.storageReadByControlId === "function"
 							? modularUtils.storageReadByControlId(logoCheckbox.id)
 							: localStorage.getItem(logoCheckbox.id);
-						if (savedLogo !== null) {
-							logoCheckbox.checked = savedLogo === "true";
-						}
+						// Restore from storage if the user has ever explicitly set
+						// this; otherwise fall back to checked (the checkbox's own
+						// HTML default) rather than leaving whatever the style-2
+						// branch above last forced it to (false) — without this,
+						// leaving style-2 without ever having touched this checkbox
+						// left the logo permanently disabled-looking until reload.
+						logoCheckbox.checked = savedLogo !== null ? savedLogo === "true" : true;
 					}
 					if (logoSizeInput) {
 						logoSizeInput.disabled = style === "3";
@@ -496,6 +504,8 @@
 				if (borderColorAppearance && borderColorAppearance.children[2]) {
 					borderColorAppearance.children[2].classList.toggle("disabled", style === "1");
 				}
+
+				syncLogoContainerVisibility();
 			}
 
 			function clearPanelInputs() {
@@ -585,8 +595,14 @@
 				var rightLogoPreview = queryBySuffix("-right-logo-preview");
 				var logoImage = (logoPreview && logoPreview.getAttribute("src")) || (logoDefault && logoDefault.getAttribute("src")) || "";
 				var rightLogoImage = (rightLogoPreview && rightLogoPreview.getAttribute("src")) || logoImage;
-				var alignRadio = container ? container.querySelector('input[name="' + prefix + '-align"]:checked') : null;
-				var align = alignRadio ? alignRadio.value || "left" : "left";
+				// No alignment control for two-person (see the panel HTML comment
+				// above the settings grid) — this is a fixed value only because
+				// buildSlotStyleSettings/buildSlotUpdatePayload (shared with
+				// single-person, which does have a real alignment control) still
+				// expect an `align` field; the two-person renderer itself never
+				// reads it (render.css always lays left/right out via
+				// justify-content: space-between).
+				var align = "left";
 				var globalActiveTime = document.getElementById("global-active-time");
 				var globalInactiveTime = document.getElementById("global-inactive-time");
 				var animationTime = queryBySuffix("-animation-time") ? queryBySuffix("-animation-time").value || "4" : "4";
@@ -1135,13 +1151,6 @@
 			}
 
 			function initTooltips() {
-					// Alignment buttons
-					var alignLeft = container.querySelector('label[for$="-align-left"]');
-					var alignCenter = container.querySelector('label[for$="-align-center"]');
-					var alignRight = container.querySelector('label[for$="-align-right"]');
-					if (alignLeft) { alignLeft.title = "Left alignment."; }
-					if (alignCenter) { alignCenter.title = "Center alignment."; }
-					if (alignRight) { alignRight.title = "Right alignment."; }
 
 					// Number input groups: input → .number-input → outer div
 					function tipOnGrandparent(suffix, text) {
@@ -1231,14 +1240,19 @@
 				styleInput = queryBySuffix("-style");
 				logoCheckbox = queryBySuffix("-logo");
 				logoSizeInput = queryBySuffix("-logo-size");
-				alignCenterInput = queryBySuffix("-align-center");
-				alignLeftInput = queryBySuffix("-align-left");
 				slotSwitch = container.querySelector('[id^="lower-thirds-switch"]');
 
 				bindAccordionHandlers(container);
 				bindMoreHandlers(container);
 
+				// "change" covers a restored/typed value; "input" covers the
+				// stepper up/down buttons, which only dispatch a synthetic
+				// "input" event (see the delegated click handler below) — style
+				// restrictions (logo enable/disable, etc.) need to re-run on
+				// both, or switching style via the buttons alone leaves stale
+				// restrictions in place until a full page reload.
 				bind(styleInput, "change", applyStyleRestrictionsLocal);
+				bind(styleInput, "input", applyStyleRestrictionsLocal);
 				bind(queryBySuffix("-border-thickness"), "change", syncBorderControlsLocal);
 				bind(queryBySuffix("-border-color"), "change", syncBorderControlsLocal);
 				bind(queryBySuffix("-animation-time"), "input", updateCustomTimeIndicatorsLocal);
@@ -1266,11 +1280,9 @@
 				bind(container, "input", scheduleEmitSlotUpdate);
 				bind(container, "change", scheduleEmitSlotUpdate);
 
-				// Sync logo-container panel visibility when the logo checkbox changes.
-				bind(logoCheckbox, "change", function () {
-					var lc = container.querySelector(".logo-container");
-					if (lc) { lc.classList.toggle("hide", !logoCheckbox.checked); }
-				});
+				// Sync logo-container panel visibility (both sides) when the logo
+				// checkbox changes.
+				bind(logoCheckbox, "change", syncLogoContainerVisibility);
 
 				// Number input stepper buttons (stepUp/stepDown via onclick) don't fire
 				// native input/change events. Dispatch one during the bubbling phase so
@@ -1382,14 +1394,10 @@
 
 				syncBorderControlsLocal();
 				updateCustomTimeIndicatorsLocal();
+				// applyStyleRestrictionsLocal() calls syncLogoContainerVisibility()
+				// itself, so the initial logo-container visibility (both sides) is
+				// already correct after this call — no separate sync needed here.
 				applyStyleRestrictionsLocal();
-				// Apply initial logo-container visibility based on stored checkbox state.
-				(function () {
-					var lc = container.querySelector(".logo-container");
-					if (lc && logoCheckbox) {
-						lc.classList.toggle("hide", logoCheckbox.disabled || !logoCheckbox.checked);
-					}
-				}());
 				bindRenameableHandlers();
 
 				// .slot-storable text is handled by loadStorableData above (via the

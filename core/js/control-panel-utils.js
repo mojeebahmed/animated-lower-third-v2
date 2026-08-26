@@ -163,6 +163,9 @@
     if (String(styleValue) === "3") {
       return "original-style-3";
     }
+    if (String(styleValue) === "4") {
+      return "clean-slide";
+    }
     return "original-style-1";
   }
 
@@ -177,13 +180,26 @@
     var color = refs.color;
     var thicknessAmount = refs.thicknessAmount;
     var borderAppearance = refs.borderAppearance;
+    var source = refs.source;
     var enabled;
 
     if (!thickness || !color) {
       return;
     }
 
-    enabled = !!(thickness.checked || color.checked);
+    // These two checkboxes are a single "border enabled" toggle shown as two
+    // icons (next to the thickness input and next to the border colors).
+    // When called from a real user change, `source` is whichever one was
+    // just clicked — mirror the OTHER one to match it. Without `source`
+    // (e.g. the initial mount-time sync, before either has been touched),
+    // fall back to OR-ing the current states.
+    //
+    // OR-ing on every call (the previous behavior) made the pair "sticky
+    // on": since both checkboxes always got set to (thickness || color),
+    // unchecking either one alone was immediately overridden back to
+    // checked by the other one still being checked, so the border could
+    // never actually be turned off after being turned on once.
+    enabled = source ? !!source.checked : !!(thickness.checked || color.checked);
     thickness.checked = enabled;
     color.checked = enabled;
 

@@ -186,7 +186,15 @@ test.describe('Two-Person Slot', () => {
     await expect(page.locator('#alt-2-inverse-ratio')).toBeVisible();
   });
 
-  test('4h. Alignment changes are reflected in browser output for LT2', async ({ page }) => {
+  // LT2 has no alignment setting (removed — see 4h below): with two people
+  // always shown, the left person always renders on the left and the right
+  // person always renders on the right (render.css's .tp-stage
+  // justify-content: space-between), so a whole-LT alignment control has no
+  // meaningful effect and doesn't exist in the panel.
+
+  test('4h. LT2 has no alignment control, and left/right people render on opposite sides', async ({ page }) => {
+    await expect(page.locator('#alt_2 .align-toggle')).toHaveCount(0);
+
     const source = await openBrowserSource(page);
 
     await setLtEntry(page, 2, 'Alice', 'Designer');
@@ -195,18 +203,20 @@ test.describe('Two-Person Slot', () => {
     await page.locator('#lower-thirds-switch2').check({ force: true });
 
     await expect
-      .poll(async () => await source.locator('#lower-third-2').getAttribute('class'))
-      .toContain('left');
-
-    await page.evaluate(() => {
-      const input = document.getElementById('alt-2-align-right');
-      input.checked = true;
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-
+      .poll(async () => await source.locator('#lower-third-2 .tp-left .tp-name').textContent())
+      .toBe('Alice');
     await expect
-      .poll(async () => await source.locator('#lower-third-2').getAttribute('class'))
-      .toContain('right');
+      .poll(async () => await source.locator('#lower-third-2 .tp-right .tp-name').textContent())
+      .toBe('Bob');
+
+    const leftBox = await source.locator('#lower-third-2 .tp-left').boundingBox();
+    const rightBox = await source.locator('#lower-third-2 .tp-right').boundingBox();
+    expect(leftBox.x).toBeLessThan(rightBox.x);
+    // A real gap, not the two packed adjacent to each other on one side
+    // (the bug this replaces a test for: the root always carried a "left"
+    // class, which packed both people together via justify-content:
+    // flex-start instead of spreading them with space-between).
+    expect(rightBox.x - (leftBox.x + leftBox.width)).toBeGreaterThan(100);
 
     await source.close();
   });
