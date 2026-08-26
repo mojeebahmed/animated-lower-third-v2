@@ -94,7 +94,10 @@ label#alt-2-custom-times > .icon-btn.active {
 
 /* Name/info are now derived from each side's library entry picker, not
    typed directly — dim them slightly so it reads as "display", not
-   "editable" (CONTENT-LIBRARY-PLAN.md phase 4). */
+   "editable" (CONTENT-LIBRARY-PLAN.md phase 4). While the inline-edit
+   toggle has enabled a side's fields (setEntryEditMode in
+   panel.global.js), drop the dimming and use the normal text color
+   instead, so it's visually obvious that side is live/editable right now. */
 input#alt-2-name.library-entry-display,
 input#alt-2-info.library-entry-display,
 input#alt-2-right-name.library-entry-display,
@@ -102,8 +105,21 @@ input#alt-2-right-info.library-entry-display {
   opacity: 0.65;
   cursor: default;
 }
+input#alt-2-name.library-entry-display:not(:disabled),
+input#alt-2-info.library-entry-display:not(:disabled),
+input#alt-2-right-name.library-entry-display:not(:disabled),
+input#alt-2-right-info.library-entry-display:not(:disabled) {
+  opacity: 1;
+  cursor: text;
+  color: var(--main-color);
+}
 
 /* LT2 Content Library entry pickers (one per side) */
+.library-action-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
 .library-picker-row {
   display: flex;
   gap: 4px;
@@ -140,8 +156,12 @@ input#alt-2-right-info.library-entry-display {
   display: none;
 }
 
-/* LT2 header "add new library entry" button — a single shared button (not
-   per side: with two sides, one add button each looked redundant/odd). */
+/* LT2 "add new library entry" button — a single shared button (not per
+   side: one add button each looked redundant/odd), in its own row above
+   the left/first picker only, not in the panel header (which collided
+   visually with the existing accordion "+"/expand affordance at the
+   top-right of every LT). This row is meant to grow into a fuller action
+   bar later. */
 #alt-2-entry-add {
   width: auto;
   height: auto;

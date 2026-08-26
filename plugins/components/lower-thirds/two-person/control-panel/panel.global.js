@@ -18,9 +18,6 @@
 						<input class="checkbox-storable" type="checkbox" id="alt-2-preview">
 						<div class="icon-btn icon icon-search"></div>
 					</label>
-					<button type="button" class="library-entry-add-header" id="alt-2-entry-add" title="Add new library entry">
-						<div class="icon-btn icon icon-plus"></div>
-					</button>
 					<div class="drag-handle">
 						<div class="alt-number-icon">2</div>
 						<div id="alt-2-title" class="renameable title-storable">Lower Third 2</div>
@@ -178,6 +175,11 @@
 								<img id="alt-2-logo-preview" class="logo-storable alt-logo-preview" >
 							</div>
 							<div class="textfields-container">
+								<div class="library-action-bar">
+									<button type="button" class="library-entry-add-header" id="alt-2-entry-add" title="Add new library entry">
+										<div class="icon-btn icon icon-plus"></div>
+									</button>
+								</div>
 								<div class="library-picker-row">
 									<select class="storable library-entry-picker" id="alt-2-entry-picker" tabindex="4">
 										<option value="">— Select —</option>

@@ -99,14 +99,28 @@ input#alt-1-name, input#alt-1-info {
     border-right: 0;
 }
 /* Name/info are now derived from the library entry picker, not typed
-   directly — dim them slightly so it reads as "display", not "editable". */
+   directly — dim them slightly so it reads as "display", not "editable".
+   While the inline-edit toggle has enabled them (see setEntryEditMode in
+   panel.global.js), drop the dimming and use the normal text color instead,
+   so it's visually obvious the field is live/editable right now. */
 input#alt-1-name.library-entry-display,
 input#alt-1-info.library-entry-display {
   opacity: 0.65;
   cursor: default;
 }
+input#alt-1-name.library-entry-display:not(:disabled),
+input#alt-1-info.library-entry-display:not(:disabled) {
+  opacity: 1;
+  cursor: text;
+  color: var(--main-color);
+}
 
 /* LT1 Content Library entry picker (CONTENT-LIBRARY-PLAN.md, phase 3) */
+.library-action-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
 .library-picker-row {
   display: flex;
   gap: 4px;
@@ -138,9 +152,10 @@ input#alt-1-info.library-entry-display {
   display: none;
 }
 
-/* LT1 header "add new library entry" button (moved out of the per-side
-   picker row — with two sides on two-person it looked odd there; a single
-   button at the LT level makes more sense). */
+/* LT1 "add new library entry" button — its own row above the picker (not
+   in the panel header: that collided visually with the existing accordion
+   "+"/expand affordance at the top-right of every LT). This row is meant
+   to grow into a fuller action bar later. */
 #alt-1-entry-add {
   width: auto;
   height: auto;
