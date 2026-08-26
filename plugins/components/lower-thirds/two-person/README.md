@@ -4,24 +4,25 @@ Two-person lower third plugin implementation.
 
 ## Structure
 
-- `component/render.global.js`: Runtime render plugin registration for `two-person`
-- `component/render.css`: Component-specific CSS for two-person rendering
-- `control-panel/panel.global.js`: Control panel panel metadata and HTML template
-- `control-panel/control-panel-modular.global.js`: Slot control logic for panel behavior
-- `control-panel/style-control_panel.css`: Control panel styles used by this component
-- `control-panel/cp-icons.css`: Icon styles used by this component
+- `component/render.global.js`: Browser-source render plugin (`mount`/`update`/`unmount`) registered under `two-person`
+- `component/render.css`: Component-specific layout CSS for two-person rendering (no animation — that's style plugins)
+- `control-panel/panel.global.js`: HTML template **and** control logic — registers `window.ModularPanels["two-person"]` with `baseSlotIndex`, `cssPaths`, `html`, and a `controllerFactory` that wires up both sides' inputs, memory slots, and independent left/right Content Library entry pickers
+- `control-panel/panel.css`: Control-panel UI styles specific to this component
+- `control-panel/cp-icons.css`: Icon styles used by this component's control panel
 
 ## Runtime Behavior
 
 - Registers component ID `two-person` in `window.ModularComponents`.
-- Mounts and updates left/right person fields and per-side logo data.
+- Mounts and updates left/right person fields (each resolved from its own
+  Content Library entry — see the top-level README) and per-side logo data.
 - Supports style classes (`style-1`, `style-2`, `style-3`) and split alignment behavior.
-- Control panel metadata (`baseSlotIndex`, `cssPaths`, `panelScripts`) is declared in `control-panel/panel.global.js`.
+- Control panel metadata (`baseSlotIndex`, `cssPaths`) and behavior
+  (`controllerFactory`) are both declared in `control-panel/panel.global.js`.
 
 ## Integration
 
 - Browser source loads `component/render.global.js` through the plugin manifest.
-- Control panel injects panel HTML from `control-panel/panel.global.js` and then loads the component panel script.
+- Control panel injects panel HTML and invokes `controllerFactory` per mounted slot instance — see `plugins/components/ADDING_NEW_COMPONENT.md` for the full contract.
 
 ## Maintenance Notes
 

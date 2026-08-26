@@ -112,6 +112,22 @@ README.md
 
 ---
 
+## Content Library
+
+A shared, LT-independent list of reusable name/title entries, so LT slots
+reference a library entry by ID instead of storing an independent text
+snapshot. See `CHANGELOG.md`'s "Content Library" entry for the full
+feature description and history.
+
+- Data: `globals.library.entries` (JSON array of `{ id, type, name, info, createdAt, updatedAt }`).
+- CRUD UI + module: `core/js/control-panel-library.global.js`, exposing `window.ControlPanelLibrary`.
+- Per-slot reference shape is component-specific: single-person stores one `entryId` per memory slot (`.stored-entry-id`); two-person stores a `leftEntryId`/`rightEntryId` pair (`.stored-left-entry-id` / `.stored-right-entry-id`).
+- The browser source resolves `entryId → {name, info}` against a synced copy of the library at render time (`bootstrap-browser.js`'s `syncLibrary()`), the same `storage`-event + poll pattern used for custom fonts — so a library edit reaches an already-visible LT without a `slot/update` event.
+- Logo stays an LT-level setting, not part of a library entry.
+- Each LT's picker supports "edit in place": loading or saving into a memory slot "binds" it, so further picker changes edit that slot's stored reference until a different slot is loaded/saved into, or the selection is cleared.
+
+---
+
 ## CSS Architecture
 
 | Layer | Scope | Files |
@@ -146,14 +162,13 @@ Keys are scoped to avoid collisions across slots:
 
 ---
 
-## Known Issues (from MODULAR-VERIFICATION-RESULTS.md)
+## Known Issues
 
-- Preview window not working
-- Global "Show More" / Settings tabs not opening correctly
-- Style changes don't re-trigger animation until toggle
-- Logo visible in style-2 (shouldn't be)
-- Memory slot names not showing slot number or fill status
-- Various two-person slot issues
+None currently open. The batch of issues found during initial modular
+verification (preview window, Show More/tabs not opening, style
+re-trigger, style-2's stray logo, memory slots missing number/fill
+state) were all fixed — see [CHANGELOG.md](CHANGELOG.md) for the
+individual fixes.
 
 ---
 
@@ -173,7 +188,6 @@ Tests cover: initialisation, controls, persistence, timing, storage migration, l
 
 - `legacy lower third/` — original monolithic system, kept for reference only
 - `*.legacy` files — archived CSS from early prototype
-- `CSS-REFACTOR-*.md`, `MODULAR-VERIFICATION-*.md`, `HOTKEY-SUPPORT.md` — internal planning docs
 - `core/js/bootstrap-control.js`, `event-bus.js`, `plugin-registry.js`, `renderer-host.js`, `state-store.js` — these were deleted/superseded by `modular-runtime.global.js`
 
 ---

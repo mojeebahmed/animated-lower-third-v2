@@ -1,53 +1,156 @@
-# Animated Lower Thirds
+# Animated Lower Thirds (v2 — Modular)
 
-Animated lower thirds with a modular control panel and browser source for OBS workflows.
+A dockable control panel that drives animated lower-third graphics in an
+OBS browser source. Runs entirely from `file://` — no local server, no
+build step.
 
-The project can run in `file://` mode (no local server required). The control panel and browser source communicate through `BroadcastChannel`.
+## Origin
+
+This project builds on two community tools shared on the OBS forums:
+[Lower Thirds in HTML/CSS](https://obsproject.com/forum/resources/lower-thirds-in-html-css.928/)
+and [Animated Lower Thirds with Control Panel](https://obsproject.com/forum/resources/animated-lower-thirds-with-control-panel.922/)
+by noeal-dac. That original implementation is kept, unmodified, in
+[`legacy lower third/`](legacy%20lower%20third/) for anyone who wants the
+simpler single-file version or to compare behavior.
+
+**v2 is a from-scratch, modular rewrite** of the same idea: same
+`file://` + BroadcastChannel approach, but rebuilt around a plugin
+architecture so a new lower-third design or a new animation style can be
+added without touching any existing code. See [CHANGELOG.md](CHANGELOG.md)
+for what's changed since the rewrite began.
 
 ## Quick Start
 
-1. Open `lower thirds/control-panel-modular.html`.
-2. Open `lower thirds/browser-source-modular.html` in the browser source target.
-3. Edit lower-third settings in the control panel and verify updates in the browser source.
+1. Open [`lower thirds/control-panel-modular.html`](lower%20thirds/control-panel-modular.html)
+   in a browser — this is the editing UI you keep open while streaming.
+2. Add [`lower thirds/browser-source-modular.html`](lower%20thirds/browser-source-modular.html)
+   as an OBS Browser Source — this is what renders on stream.
+3. Edit a lower third's settings in the control panel and confirm it
+   updates live in the browser source.
 
-## Project Layout
+The two pages sync over `BroadcastChannel` (same-browser, primary) with a
+`localStorage` polling fallback (for OBS's separate browser-source
+process). No server, no internet connection required.
 
-- `lower thirds/control-panel-modular.html`: Control panel entry point.
-- `lower thirds/browser-source-modular.html`: Browser source entry point.
-- `core/js/modular-runtime.global.js`: Runtime store, renderer host, plugin registry.
-- `core/js/bootstrap-browser.js`: Browser source bootstrap.
-- `core/js/control-panel-runtime-v4.js`: Shared control panel runtime and handlers.
-- `plugins/plugins.manifest.js`: Declares available component/style plugin IDs.
-- `plugins/components/lower-thirds/*`: Component plugins.
-- `plugins/styles/lower-thirds/*`: Style plugins.
-- `vendor/js/`: Third-party JavaScript libraries (jQuery, jQuery UI, jscolor).
-  - These are external dependencies and should not be modified.
-  - See `vendor/js/README.md` for details on each library.
-- `common/js/`: Project-specific utilities and helpers (e.g., hotkeys.js).
-  - Shared code goes here, not in vendor.
+> **macOS note:** OBS doesn't support docked browser panels on macOS the
+> way it does on Windows — open the control panel in a regular browser
+> window instead.
 
-## Plugin Loading
+## Using It
 
-Plugin assets are loaded from the manifest and plugin metadata:
+- **Lower thirds (LTs):** two independent slots ship by default, LT1
+  (single-person) and LT2 (two-person). Each has its own style,
+  position, timing, and animation settings.
+- **Content Library:** rather than typing a name/title directly into an
+  LT, you maintain a shared list of people (name + title) in the
+  collapsible "Content Library" section above the LT panels, and each LT
+  picks who it's currently showing from a dropdown. Editing an entry
+  there updates it everywhere it's selected; deleting one clears any LT
+  slot that referenced it. Each LT also has quick "add" (+) and inline
+  "edit" (pencil) shortcuts so you don't have to leave the LT to manage
+  the library.
+- **Memory slots:** each LT has 10 slots for quickly recalling a
+  previously-used library entry (or entry pair, for LT2) — click an empty
+  slot to save the current selection into it, click a filled slot to load
+  it back, hold to delete it.
+- **Logo, theme, fonts:** configured per LT (logo) or globally (theme,
+  custom fonts) under each panel's settings and the global settings
+  section.
 
-- Browser source: component and style scripts are loaded dynamically from `plugins/plugins.manifest.js`.
-- Control panel: panel HTML and metadata come from each component's `control-panel/panel.global.js`.
+## For End Users: What You Actually Need
 
-No manual script-tag edits are required in the HTML entry points when adding standard plugins.
+If you just want to run this (not develop it), you only need these
+folders/files from the repository:
 
-## CSS Architecture
+```
+lower thirds/     ← the two HTML entry points you open/add as a source
+core/             ← runtime JS/CSS the entry points load
+common/           ← shared CSS (framework, themes, utilities)
+plugins/          ← the component and style plugins
+vendor/           ← bundled third-party JS (jQuery, jQuery UI, jscolor)
+logos/            ← default logo images
+LICENSE
+```
 
-For details on CSS layering, scope separation, and refactoring strategies, see [CSS-ARCHITECTURE.md](CSS-ARCHITECTURE.md).
+Everything else at the repository root (`tests/`, `package.json`,
+`playwright.config.js`, `node_modules/`, `CLAUDE.md`, this README, the
+changelog, `.claude/`) is development tooling or documentation — safe to
+ignore for day-to-day use, and safe to delete from a copy you're just
+running. `legacy lower third/` is the older, single-file version — grab
+that folder instead if you specifically want the pre-rewrite tool.
 
-## Extending
+## Architecture
 
-- Add a component: see `plugins/components/ADDING_NEW_COMPONENT.md`.
-- Add a style: see `plugins/styles/ADDING_NEW_STYLE.md`.
+```
+Control Panel (file://...)
+    ↓ BroadcastChannel "obs-lower-thirds-modular"  (primary)
+    ↓ localStorage relay                            (fallback, cross-process OBS)
+Browser Source (file://...)
+```
 
-## Notes
+| Layer | Location | Role |
+|---|---|---|
+| Runtime | `core/js/modular-runtime.global.js` | State store, event bus, plugin registry, renderer host |
+| Browser source bootstrap | `core/js/bootstrap-browser.js` | Loads plugins, mounts slots, animation timing, incoming events |
+| Control panel runtime | `core/js/control-panel-runtime-v4.js` and related `core/js/*.js` | Shared handlers (accordions/tabs, themes, fonts, import/export), storage utilities |
+| Plugin manifest | `plugins/plugins.manifest.js` | Single source of truth for which components/styles are active |
+| Components | `plugins/components/lower-thirds/*` | A lower-third *design*: DOM structure + control-panel behavior |
+| Styles | `plugins/styles/lower-thirds/*` | A lower-third's *animation and appearance* |
 
-- OBS browser docks are not available on macOS in the same way as Windows; use an external browser window for the panel when needed.
+### CSS layering
+
+| Layer | Scope | Files |
+|---|---|---|
+| Shell | Browser-source container | `core/css/modular-shell.css` |
+| Control panel framework | Shared panel chrome | `common/css/style-control_panel.css` |
+| Utilities | Generic helpers | `common/css/shared-utilities.css` |
+| Theme tokens | Visual appearance only | `common/css/themes/{dark,acri,rachni}/theme.css` |
+| Component layout | Per-component DOM | `plugins/.../<component>/component/render.css` + `control-panel/panel.css` |
+| Style / animation | Per-style visuals | `plugins/.../<style>/style.css` |
+
+`render.css`/`panel.css` are layout-only; visual/animation rules live in
+style plugins, which read `--alt-N-*` CSS variables the browser source
+writes onto each slot frame — no inline styles in component HTML.
+
+### Storage
+
+Settings are scoped per slot/global to avoid collisions:
+`slots.slot-N.settings.<key>` and `globals.<key>`. Legacy flat keys
+(`alt-1-name`, `theme`, …) are auto-migrated on load — see
+`core/js/control-panel-storage-utils.js`.
+
+## Modular Design: Adding Plugins
+
+The whole point of the rewrite is that adding a new lower-third design or
+a new animation style shouldn't require editing anything that already
+exists. See [`plugins/README.md`](plugins/README.md) for an overview, and:
+
+- **New component** (a new lower-third design — e.g. a 3-person layout,
+  a ticker): [`plugins/components/ADDING_NEW_COMPONENT.md`](plugins/components/ADDING_NEW_COMPONENT.md)
+- **New style** (new animation/appearance for existing components):
+  [`plugins/styles/ADDING_NEW_STYLE.md`](plugins/styles/ADDING_NEW_STYLE.md)
+
+In both cases: build the plugin in its own folder, add its ID to
+`plugins/plugins.manifest.js`, and nothing else needs editing — the entry
+point HTML files never need a new `<script>` tag for a standard plugin.
+
+## Development
+
+```bash
+npm install       # installs the Playwright test runner (dev-only)
+npm test          # run the full test suite
+npm run test:ui   # interactive test runner
+```
+
+Tests live in `tests/` (Playwright, covering initialization, controls,
+persistence, timing, storage migration, and live control-panel ↔
+browser-source updates) and serve the app via a local static server —
+this is purely a development convenience; the app itself never needs one.
+
+`CLAUDE.md` holds project context/conventions for AI-assisted development
+in this repo; ignore it if that's not relevant to you.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE). Original credit to noeal-dac and the OBS
+forum contributors listed above.
