@@ -106,6 +106,19 @@ works.
   payload but never read anywhere — each caller already resolves its own
   animation/active/inactive time against the global inputs before this
   point, so these were dead weight from the start.
+
+### Reference material
+- Updated `legacy lower third/` to match the current upstream
+  [noeal-dac/Animated-Lower-Thirds](https://github.com/noeal-dac/Animated-Lower-Thirds)
+  `master` branch (previously it matched only the last officially
+  published release, v1.6 / Jan 2021, per the OBS forum's changelog).
+  Upstream's `master` has since diverged past v1.6 with
+  community-contributed changes merged by a co-maintainer — a 4th style,
+  italic font support, and several bug fixes (style 2 shadows, style 3
+  animation height, logo size) — none of which were ever published as a
+  numbered forum release. Kept as the more complete reference for
+  porting legacy functionality into v2. User-added custom logo assets in
+  `legacy lower third/logos/` were preserved.
 - Dead code left over from before the single/two-person component split
   and the Content Library rework: a copy-pasted, permanently-hidden
   "right person" input block in the single-person panel; unused
