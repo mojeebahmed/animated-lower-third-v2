@@ -1,5 +1,5 @@
 /**
- * Content Library — Phase 4 (CONTENT-LIBRARY-PLAN.md)
+ * Content Library — Phase 4 (CHANGELOG.md)
  *
  * Two-person (LT2) slot picker rework: each side gets its own independent
  * entry picker (#alt-2-entry-picker for left, #alt-2-right-entry-picker for

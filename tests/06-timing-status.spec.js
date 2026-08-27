@@ -204,7 +204,7 @@ test.describe('Timing And Status', () => {
 
   test('5. Autoload: advancing to next slot works when inactiveIsOn fires', async ({ page }) => {
     // Setup: save two slots and enable autoload. Saving into a slot binds it
-    // (CONTENT-LIBRARY-PLAN.md phase 3's edit-in-place rule) — rebind to slot
+    // (CHANGELOG.md phase 3's edit-in-place rule) — rebind to slot
     // 2 with the *same* still-selected entry (a plain save, no new picker
     // selection) before picking "Second", so slot 1 doesn't get silently
     // overwritten with "Second" too.

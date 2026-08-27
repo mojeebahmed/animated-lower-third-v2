@@ -172,7 +172,7 @@
   // getMemorySlotState/memorySlotMatches/findNextMemorySlotNumber (old
   // free-text name/info "find next slot" logic) removed — superseded by each
   // component's own local entryId-based jumpNextSlotLocal
-  // (CONTENT-LIBRARY-PLAN.md phase 6).
+  // (CHANGELOG.md phase 6).
 
   function syncBorderControls(elements) {
     var refs = elements || {};
@@ -288,10 +288,13 @@
     var key = d.key || "alt_1";
     var settings = {};
 
-    settings.global_animation_time = d.globalAnimationTime || "4";
-    settings.global_active_time = d.globalActiveTime || "25";
-    settings.global_inactive_time = d.globalInactiveTime || "420";
-    settings.global_oneshot = !!d.globalOneshot;
+    // d.globalAnimationTime/globalActiveTime/globalInactiveTime/globalOneshot
+    // (and the matching settings.global_* fields this used to write) were
+    // dead: nothing on the browser-source side ever read them — each
+    // caller already resolves its own animationTime/activeTime/inactiveTime/
+    // oneshot against the global inputs itself (falling back to them when
+    // the per-slot field is empty) before calling this function, so the
+    // resolved value below is the only one that ever mattered.
     settings[key + "_switch"] = d.switchState ? "true" : "false";
     settings[key + "_preview"] = d.preview ? "true" : "false";
     settings[key + "_style"] = d.style;

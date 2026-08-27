@@ -142,6 +142,27 @@
     }
   }());
 
+  // Highlight the Main Settings panel with the blue "active" border while
+  // the master switch is on (matches each LT panel's own active/inactive
+  // highlighting, and the legacy control panel's behavior — see legacy
+  // control-panel.html around its masterswitch "change" handler). This had
+  // no v2 equivalent at all: the CSS rule for #alt-main-config-content.active
+  // already existed, nothing ever added the class.
+  (function () {
+    var mainConfig = document.getElementById("alt-main-config-content");
+    var masterSwitch = document.getElementById("lower-thirds-masterswitch");
+
+    function applyMainConfigActiveState() {
+      if (!mainConfig) { return; }
+      mainConfig.classList.toggle("active", !!(masterSwitch && masterSwitch.checked));
+    }
+
+    if (masterSwitch) {
+      masterSwitch.addEventListener("change", applyMainConfigActiveState);
+    }
+    applyMainConfigActiveState();
+  }());
+
   // Wire up preview panel toggle and enable/disable checkbox.
   (function () {
     var toggleBtn = document.getElementById("toggle-preview");
@@ -171,6 +192,143 @@
       setPreview.addEventListener("change", applyPreviewVisibility);
     }
     applyPreviewVisibility();
+  }());
+
+  // Wire up the 3 Appearance-tab checkboxes that had markup and localStorage
+  // persistence (.checkbox-storable) but no actual behavior anywhere in v2 —
+  // ported from the legacy control panel's equivalent handlers.
+
+  // "Hide numbers of the memory slots": toggle .hide on every .slot-number.
+  (function () {
+    var setSlotNumbers = document.getElementById("set-slot-numbers");
+
+    function applySlotNumberVisibility() {
+      var hide = !!(setSlotNumbers && setSlotNumbers.checked);
+      Array.prototype.forEach.call(document.querySelectorAll(".slot-number"), function (el) {
+        el.classList.toggle("hide", hide);
+      });
+    }
+
+    if (setSlotNumbers) {
+      setSlotNumbers.addEventListener("change", applySlotNumberVisibility);
+    }
+    applySlotNumberVisibility();
+  }());
+
+  // "Switches on the left": reposition each panel's on/off switch via a
+  // .switch-left class on .switch, .drag-handle, and .main-title (legacy
+  // applied the same 3 classes).
+  (function () {
+    var setSwitchPosition = document.getElementById("set-switch-position");
+
+    function applySwitchPosition() {
+      var left = !!(setSwitchPosition && setSwitchPosition.checked);
+      ["switch", "drag-handle", "main-title"].forEach(function (cls) {
+        Array.prototype.forEach.call(document.querySelectorAll("." + cls), function (el) {
+          el.classList.toggle("switch-left", left);
+        });
+      });
+    }
+
+    if (setSwitchPosition) {
+      setSwitchPosition.addEventListener("change", applySwitchPosition);
+    }
+    applySwitchPosition();
+  }());
+
+  // "Show tooltips with the stored content": a hover tooltip on each stored
+  // memory slot showing its resolved Content Library entry (or entries, for
+  // two-person's left+right pair) — legacy showed the raw stored name/info
+  // text directly; v2 stores a library entryId reference instead (see
+  // CLAUDE.md's Content Library section), so this resolves the id(s)
+  // against the library rather than reading stored text.
+  (function () {
+    var setTooltips = document.getElementById("set-tooltips");
+
+    function entryLabel(entryId) {
+      if (!entryId) { return null; }
+      var library = window.ControlPanelLibrary;
+      var entries = library && typeof library.readEntries === "function" ? library.readEntries() : [];
+      var entry = entries.filter(function (e) { return e.id === entryId; })[0];
+      return entry ? entry.name + "\n" + entry.info : null;
+    }
+
+    function tooltipTextForSlot(li) {
+      var entryIdEl = li.querySelector(".stored-entry-id");
+      var leftEl = li.querySelector(".stored-left-entry-id");
+      var rightEl = li.querySelector(".stored-right-entry-id");
+
+      if (entryIdEl) {
+        return entryLabel((entryIdEl.textContent || "").trim());
+      }
+      if (leftEl || rightEl) {
+        var left = leftEl ? entryLabel((leftEl.textContent || "").trim()) : null;
+        var right = rightEl ? entryLabel((rightEl.textContent || "").trim()) : null;
+        if (!left && !right) { return null; }
+        return "L: " + (left || "—") + "\nR: " + (right || "—");
+      }
+      return null;
+    }
+
+    // applyTooltips() both reads the memory-slot lists it's inserting/
+    // removing/rewriting .tooltiptext nodes into AND is invoked by a
+    // MutationObserver watching those same lists. A same-tick reentrancy
+    // flag alone isn't enough here: MutationObserver callbacks run as a
+    // microtask AFTER the current call stack unwinds, so its own DOM
+    // writes would still queue and fire a follow-up call once this one
+    // returns — an async ping-pong loop that freezes the page just as
+    // badly as true (synchronous) infinite recursion would. Disconnect the
+    // observer for the duration of the DOM writes so they're never queued
+    // as mutations to react to in the first place.
+    var tooltipObserver = null;
+
+    function applyTooltips() {
+      if (tooltipObserver) { tooltipObserver.disconnect(); }
+      var enabled = !!(setTooltips && setTooltips.checked);
+      Array.prototype.forEach.call(document.querySelectorAll(".panel-bottom > ul > li"), function (li) {
+        var existing = li.querySelector(".tooltiptext");
+        if (!enabled) {
+          if (existing) { existing.remove(); }
+          return;
+        }
+        var text = tooltipTextForSlot(li);
+        if (!text) {
+          if (existing) { existing.remove(); }
+          return;
+        }
+        if (!existing) {
+          existing = document.createElement("span");
+          existing.className = "tooltiptext";
+          li.insertBefore(existing, li.firstChild);
+        }
+        if (existing.textContent !== text) {
+          existing.textContent = text;
+        }
+      });
+      observeTooltipSources();
+    }
+
+    function observeTooltipSources() {
+      if (!tooltipObserver) {
+        tooltipObserver = new MutationObserver(applyTooltips);
+      }
+      Array.prototype.forEach.call(document.querySelectorAll('[id$="-memory-slots"]'), function (ul) {
+        tooltipObserver.observe(ul, { childList: true, subtree: true, characterData: true });
+      });
+    }
+
+    if (setTooltips) {
+      setTooltips.addEventListener("change", applyTooltips);
+    }
+    // Slot content changes constantly (save/load/hold-delete, all handled
+    // independently inside each component's own controllerFactory) and the
+    // library can change from its own section — rather than threading a
+    // callback through every one of those paths, observe the memory-slot
+    // lists directly and recompute on any mutation (see observeTooltipSources
+    // above; applyTooltips() re-arms it after each of its own DOM writes).
+    // Cheap: this only walks a handful of <li> elements per LT.
+    window.addEventListener("library:changed", applyTooltips);
+    applyTooltips();
   }());
 
   window.initializeGlobalSettingsUI = initGlobalSettingsUI;

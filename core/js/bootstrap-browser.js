@@ -718,7 +718,7 @@
   // processes (mirrors the slot-update relay polling below).
   setInterval(syncCustomFonts, 1000);
 
-  // ── Content Library (CONTENT-LIBRARY-PLAN.md, phase 2) ────────────────────
+  // ── Content Library (CHANGELOG.md, phase 2) ────────────────────
   // Resolution only, for now: the library is kept in sync here so a later
   // phase can have a slot reference a library entryId and resolve it to
   // {name, info} at render time. Nothing calls resolveLibraryEntry() from the
@@ -760,7 +760,7 @@
   // Returns the resolved {id, type, name, info, ...} entry, or null if
   // entryId is empty/unset or no longer exists in the library (e.g. it was
   // deleted) — the null case is what makes a slot referencing a deleted
-  // entry fall back to empty per CONTENT-LIBRARY-PLAN.md §4.
+  // entry fall back to empty per CHANGELOG.md §4.
   function resolveLibraryEntry(entryId) {
     if (!entryId) {
       return null;

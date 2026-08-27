@@ -1,5 +1,5 @@
 /**
- * Content Library — Phase 1 (CONTENT-LIBRARY-PLAN.md)
+ * Content Library — Phase 1 (CHANGELOG.md)
  *
  * CRUD-only coverage: a standalone collapsible section, independent of any
  * LT, storing entries in localStorage under "globals.library.entries". LT

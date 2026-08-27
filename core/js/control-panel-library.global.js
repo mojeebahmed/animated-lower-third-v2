@@ -1,7 +1,7 @@
 (function () {
   // ── Content Library ────────────────────────────────────────────────────
   // A global, LT-independent list of saved people/text entries. Phase 1 of
-  // CONTENT-LIBRARY-PLAN.md: CRUD only, no LT integration yet (that's a
+  // CHANGELOG.md: CRUD only, no LT integration yet (that's a
   // later phase — LT slots don't reference these entries yet).
   //
   // Storage: a single JSON array under "globals.library.entries". This is a
@@ -23,7 +23,7 @@
 
   function writeEntries(entries) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-    // Same-page notification for every LT's entry picker (CONTENT-LIBRARY-PLAN.md
+    // Same-page notification for every LT's entry picker (CHANGELOG.md
     // phase 3+) to re-read the library and refresh its <option>s/display — this
     // page IS both the library editor and the LT panels, so a same-document
     // CustomEvent is enough; no storage-event/cross-window sync needed here
@@ -36,7 +36,7 @@
     return "lib-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
   }
 
-  // Phase 5 (CONTENT-LIBRARY-PLAN.md): lets an LT's inline "edit selected
+  // Phase 5 (CHANGELOG.md): lets an LT's inline "edit selected
   // entry" affordance update a library entry directly, without going through
   // this module's own add/edit form. Returns false if the id no longer
   // exists (e.g. it was deleted from elsewhere in the meantime).

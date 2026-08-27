@@ -45,10 +45,20 @@
 							</label>
 						</div>
 					</div>
-				</div>
-				<!-- Closed #global-configuration here (it previously ran all the way down
-				     to swallow the "Show More" panel below, trapping it — including the
-				     preview checkbox — under this accordion's collapsed max-height:0). -->
+					<!-- #global-more-toggle and #global-more-settings are nested inside
+					     #global-configuration (matching the legacy control panel): the
+					     "Show More" panel should only ever be reachable while the main
+					     "+/-" accordion above is open, and closing that accordion should
+					     collapse Show More along with everything else. An earlier version
+					     of this file had a stray missing closing tag that caused
+					     #global-configuration to swallow ALL later content (not just Show
+					     More) up to #sortable, trapping it under this accordion's
+					     collapsed max-height:0 — that was a markup bug, not a reason to
+					     de-nest Show More outright. core/js/control-panel-global-ui.global.js's
+					     ensureGlobalConfigExpanded()/collapseGlobalConfigIfNotPinned()
+					     independently manage #global-configuration's height so "Show More"
+					     still works via a real click without requiring the outer accordion
+					     to be opened first — opening either one keeps both in sync. -->
 					<button id="global-more-toggle" class="more-global" type="button"><div class="icon icon-angle-down"></div></button>
 					<div id="global-more-settings" class="global-hide-more">
 						<div class="tab">
@@ -91,22 +101,27 @@
 							</div>
 							<div class="logos-options">
 								<div class="settings-title">Default Logos</div>
+								<!-- One slot per live LT component (LT1, LT2) — this used to be
+								     4 fixed slots inherited from the legacy 4-LT layout; slots 3
+								     and 4 had no LT to fall back for (only single-person and
+								     two-person exist in v2) and were pure dead UI. Each image
+								     doubles as: (a) editable directly from here, and (b) the
+								     literal fallback image each LT's own logo picker reads from
+								     when no per-LT logo has been set — see e.g.
+								     single-person's panel.global.js reading
+								     queryBySuffix("-logo-default").getAttribute("src"). A real
+								     default `src` is baked into the HTML below (not only
+								     written via localStorage) so this fallback survives a
+								     Reset/localStorage clear instead of becoming a broken image
+								     until someone re-uploads one. -->
 								<div class="settings-inputs">
 									<div class="logo-container default" onclick="openLogoPopup('alt-1-logo-default', 'alt-1-logo-default')">
 										<div class="logo-numbers">1</div>
-										<img id="alt-1-logo-default" class="logo-storable alt-logo-default" >
+										<img id="alt-1-logo-default" class="logo-storable alt-logo-default" src="../logos/logo_1.png">
 									</div>
 									<div class="logo-container default" onclick="openLogoPopup('alt-2-logo-default', 'alt-2-logo-default')">
 										<div class="logo-numbers">2</div>
-										<img id="alt-2-logo-default" class="logo-storable alt-logo-default" >
-									</div>
-									<div class="logo-container default" onclick="openLogoPopup('alt-3-logo-default', 'alt-3-logo-default')">
-										<div class="logo-numbers">3</div>
-										<img id="alt-3-logo-default" class="logo-storable alt-logo-default" >
-									</div>
-									<div class="logo-container default" onclick="openLogoPopup('alt-4-logo-default', 'alt-4-logo-default')">
-										<div class="logo-numbers">4</div>
-										<img id="alt-4-logo-default" class="logo-storable alt-logo-default" >
+										<img id="alt-2-logo-default" class="logo-storable alt-logo-default" src="../logos/logo_2.png">
 									</div>
 								</div>
 							</div>
@@ -127,11 +142,13 @@
 							</div>
 						</div>
 					</div>
+				</div>
 			</div>
 
 			<!-- Content Library: a global, LT-independent list of saved people/text
 			     entries. LT slots reference entries here instead of storing their
-			     own free-typed text (see CONTENT-LIBRARY-PLAN.md). -->
+			     own free-typed text (see CHANGELOG.md's "Content Library" entry and
+			     CLAUDE.md's Content Library section for the full design). -->
 			<div id="library-panel">
 				<div class="main-title">
 					<div>Content Library</div>

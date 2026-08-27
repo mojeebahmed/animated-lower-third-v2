@@ -1,7 +1,7 @@
 /**
  * Checklist: Single-Person Slot (LT1)
  *
- * 1. Select a library entry in LT1's picker (CONTENT-LIBRARY-PLAN.md phase 3 —
+ * 1. Select a library entry in LT1's picker (CHANGELOG.md phase 3 —
  *    name/info are no longer free-typed; see tests/17 and tests/18 for the
  *    library CRUD/sync behavior itself).
  * 2. Toggle the slot switch on.

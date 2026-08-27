@@ -87,7 +87,7 @@ test.describe('Storage Migration', () => {
 
   test('4. Legacy key "alt-1-margin-h" migrates correctly and restores on reload', async ({ page }) => {
     // Write a legacy key directly to localStorage. (alt-1-name/-info no longer
-    // participate in this path — CONTENT-LIBRARY-PLAN.md phase 3 made them
+    // participate in this path — CHANGELOG.md phase 3 made them
     // derived, non-.storable display fields — so a plain .storable field is
     // the representative example here instead.)
     await page.evaluate(() => {

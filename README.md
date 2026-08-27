@@ -57,6 +57,50 @@ process). No server, no internet connection required.
   custom fonts) under each panel's settings and the global settings
   section.
 
+## Timing: How the Animation Lifecycle Works
+
+Both the Main Settings section ("Global Times") and each LT's own settings
+grid have the same three timing fields, plus two related checkboxes. A
+per-LT field always wins when it has a value; leaving it blank falls back
+to the matching global field:
+
+| Field | What it controls | Global fallback? |
+|---|---|---|
+| **In-out** (`animation-time`) | Duration of the entry/exit transition animation. | ✅ Falls back to the global in-out time when a slot's own field is empty. |
+| **Active** (`active-time`) | How long the LT stays visible once triggered, before automatically animating back out. | ✅ Falls back to the global active time. |
+| **Inactive** (`inactive-time`) | How long to wait, once hidden, before the LT is eligible to trigger again. | ✅ Falls back to the global inactive time. |
+| **Lock active** (padlock icon) | Forces active time to stay indefinite (never auto-hides) while checked. | Per-LT only — no global equivalent. |
+| **One-shot** (icon next to inactive time) | Once the LT auto-hides, turns its own on/off switch off entirely instead of waiting to trigger again. | Per-LT only, independent of the global one-shot checkbox — see note below. |
+
+**One-shot is intentionally not a fallback field.** Unlike the three time
+values, the global and per-LT one-shot checkboxes are two separate,
+independent toggles — checking global one-shot does not force it on for
+every LT, and each LT's own checkbox is the only thing that controls its
+own one-shot behavior. This differs from the in-out/active/inactive
+pattern on purpose (there's no natural "inherit" behavior for an on/off
+switch the way there is for a numeric field defaulting to empty), and is
+documented here rather than silently inconsistent.
+
+**"Custom times" is not an on/off switch.** Each LT's little clock-shaped
+accordion ("Custom Times") is only a disclosure — it opens/closes the
+per-slot timing fields for editing and shows a lit icon when any of them
+have a value, a lock, or one-shot set. There's no separate boolean
+"override enabled" flag: as soon as you type a value into a per-LT field,
+it's used instead of the global one; clearing it back to empty reverts to
+inheriting the global value.
+
+**Putting it together, the lifecycle is:**
+
+1. Something triggers the LT (an autotrigger event, or a manual toggle).
+2. It animates in over **in-out** seconds.
+3. It stays fully visible for **active** seconds (or indefinitely if
+   **lock active** is checked).
+4. It animates out over **in-out** seconds again.
+5. It waits **inactive** seconds before it's eligible to trigger again —
+   unless **one-shot** is checked, in which case it instead turns its own
+   on/off switch off, and won't trigger again until you turn that switch
+   back on yourself.
+
 ## For End Users: What You Actually Need
 
 If you just want to run this (not develop it), you only need these

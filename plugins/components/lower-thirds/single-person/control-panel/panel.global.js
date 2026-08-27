@@ -552,10 +552,18 @@
 				var logoImage = (logoPreview && logoPreview.getAttribute("src")) || (logoDefault && logoDefault.getAttribute("src")) || "";
 				var alignRadio = container ? container.querySelector('input[name="' + prefix + '-align"]:checked') : null;
 				var align = alignRadio ? alignRadio.value || "left" : "left";
+				var globalAnimationTime = document.getElementById("global-animation-time");
 				var globalActiveTime = document.getElementById("global-active-time");
 				var globalInactiveTime = document.getElementById("global-inactive-time");
-				var animationTime = queryBySuffix("-animation-time") ? queryBySuffix("-animation-time").value || "4" : "4";
+				// Falls back to the global in-out time when this slot's own field is
+				// empty, same as active/inactive time below — this used to fall back
+				// straight to the literal "4" and silently ignore the global value.
+				var animationTime = (queryBySuffix("-animation-time") && queryBySuffix("-animation-time").value) || (globalAnimationTime && globalAnimationTime.value) || "4";
 				var lockActive = !!(queryBySuffix("-lock-active") && queryBySuffix("-lock-active").checked);
+				// Unlike active/inactive time, oneshot has no global fallback: it's
+				// purely a per-slot on/off with no "inherit from global" concept —
+				// #global-oneshot is a separate, independent toggle (see README's
+				// timing docs). This is intentional, not an oversight.
 				var oneshot = !!(queryBySuffix("-oneshot") && queryBySuffix("-oneshot").checked);
 				var autoload = !!(queryBySuffix("-autoload") && queryBySuffix("-autoload").checked);
 				var autotrigger = !!(queryBySuffix("-autotrigger") && queryBySuffix("-autotrigger").checked);
@@ -583,10 +591,6 @@
 
 				styleSettings = typeof modularUtils.buildSlotStyleSettings === "function"
 					? modularUtils.buildSlotStyleSettings({
-						globalAnimationTime: (document.getElementById("global-animation-time") && document.getElementById("global-animation-time").value) || "4",
-						globalActiveTime: (globalActiveTime && globalActiveTime.value) || "25",
-						globalInactiveTime: (globalInactiveTime && globalInactiveTime.value) || "420",
-						globalOneshot: !!(document.getElementById("global-oneshot") && document.getElementById("global-oneshot").checked),
 						key: key,
 						switchState: switchState,
 						preview: preview,
@@ -692,7 +696,7 @@
 				} catch (_relayErr) {}
 			}
 
-			// ── Content Library integration (CONTENT-LIBRARY-PLAN.md, phase 3) ─────
+			// ── Content Library integration (CHANGELOG.md, phase 3) ─────
 			// The left-side name/info are no longer free-typed: -entry-picker is a
 			// <select class="storable"> whose persisted value IS the source of
 			// truth (a library entryId), and -name/-info are derived, disabled
@@ -748,7 +752,7 @@
 				pickerEl.innerHTML = html;
 				// A stale value (its entry was deleted) simply won't match any
 				// <option>, so the select falls back to "" — the LT then renders
-				// nothing, per CONTENT-LIBRARY-PLAN.md's deleted-entry rule.
+				// nothing, per CHANGELOG.md's deleted-entry rule.
 				pickerEl.value = currentValue;
 			}
 
@@ -769,7 +773,7 @@
 				if (infoDisplay) { infoDisplay.value = entry ? entry.info : ""; }
 			}
 
-			// ── Inline edit (CONTENT-LIBRARY-PLAN.md, phase 5) ──────────────────────
+			// ── Inline edit (CHANGELOG.md, phase 5) ──────────────────────
 			// A pencil button (shown only when an entry is selected) enables the
 			// name/info display fields in place and swaps itself into a "Save"
 			// look; the clear button doubles as "Cancel" while editing. Saving

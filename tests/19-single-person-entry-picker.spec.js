@@ -1,5 +1,5 @@
 /**
- * Content Library — Phase 3 (CONTENT-LIBRARY-PLAN.md)
+ * Content Library — Phase 3 (CHANGELOG.md)
  *
  * Single-person (LT1) slot picker rework: name/info are no longer free-typed
  * — #alt-1-entry-picker is a <select class="storable"> whose value is a

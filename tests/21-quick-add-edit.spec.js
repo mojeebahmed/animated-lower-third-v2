@@ -1,5 +1,5 @@
 /**
- * Content Library — Phase 5 (CONTENT-LIBRARY-PLAN.md)
+ * Content Library — Phase 5 (CHANGELOG.md)
  *
  * Quick-add / quick-edit shortcuts on each LT's entry picker:
  * - "+" opens the Library section (expanding it if collapsed) and focuses

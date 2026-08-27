@@ -1,5 +1,5 @@
 /**
- * Content Library — Phase 2 (CONTENT-LIBRARY-PLAN.md)
+ * Content Library — Phase 2 (CHANGELOG.md)
  *
  * Browser-source resolution only: window.modularLowerThird.library exposes
  * getEntries()/resolveEntry(id), kept in sync with the control panel's

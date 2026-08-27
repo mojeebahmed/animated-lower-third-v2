@@ -5,7 +5,7 @@
  * #alt-2-right-person on mount so both L and R person fields are visible.
  *
  * 1. Select a left and right library entry in LT2's two independent pickers
- *    (CONTENT-LIBRARY-PLAN.md phase 4 — name/info per side are no longer
+ *    (CHANGELOG.md phase 4 — name/info per side are no longer
  *    free-typed; see tests/17/18/19 for the library CRUD/sync/edit-in-place
  *    behavior itself).
  * 2. Toggle the slot switch on.

@@ -37,6 +37,10 @@ test.describe('Custom fonts', () => {
     await bsPage.goto(`http://127.0.0.1:8937${BROWSER_SOURCE}`);
     await bsPage.waitForLoadState('networkidle', { timeout: 20000 });
 
+    // Show More is nested inside the main "+/-" accordion (matching
+    // legacy) — it must be opened first for a real click on the toggle
+    // to be able to reach it at all.
+    await cpPage.click('#alt-main-config-content > label.accordion');
     await cpPage.click('#global-more-toggle');
     await cpPage.click('.global-tablinks[data-tab="customs"]');
     await cpPage.fill('#new-font-name', "'Regression Font', sans-serif");
@@ -63,6 +67,10 @@ test.describe('Custom fonts', () => {
     await cpPage.reload();
     await cpPage.waitForSelector('#alt_1[data-controller-mounted="true"]', { timeout: 20000 });
 
+    // Show More is nested inside the main "+/-" accordion (matching
+    // legacy) — it must be opened first for a real click on the toggle
+    // to be able to reach it at all.
+    await cpPage.click('#alt-main-config-content > label.accordion');
     await cpPage.click('#global-more-toggle');
     await cpPage.click('.global-tablinks[data-tab="customs"]');
     await cpPage.fill('#new-font-name', "'Persisted Font', sans-serif");

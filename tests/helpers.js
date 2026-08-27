@@ -140,7 +140,7 @@ async function getStoredValue(page, controlId) {
 }
 
 /**
- * Content Library (CONTENT-LIBRARY-PLAN.md phase 3+): single-person's
+ * Content Library (CHANGELOG.md phase 3+): single-person's
  * name/info are no longer free-typed — they're derived from whichever
  * library entry is selected in #alt-N-entry-picker. This seeds a library
  * entry directly (fast, avoids UI churn in test setup) and selects it on

@@ -603,10 +603,18 @@
 				// reads it (render.css always lays left/right out via
 				// justify-content: space-between).
 				var align = "left";
+				var globalAnimationTime = document.getElementById("global-animation-time");
 				var globalActiveTime = document.getElementById("global-active-time");
 				var globalInactiveTime = document.getElementById("global-inactive-time");
-				var animationTime = queryBySuffix("-animation-time") ? queryBySuffix("-animation-time").value || "4" : "4";
+				// Falls back to the global in-out time when this slot's own field is
+				// empty, same as active/inactive time below — this used to fall back
+				// straight to the literal "4" and silently ignore the global value.
+				var animationTime = (queryBySuffix("-animation-time") && queryBySuffix("-animation-time").value) || (globalAnimationTime && globalAnimationTime.value) || "4";
 				var lockActive = !!(queryBySuffix("-lock-active") && queryBySuffix("-lock-active").checked);
+				// Unlike active/inactive time, oneshot has no global fallback: it's
+				// purely a per-slot on/off with no "inherit from global" concept —
+				// #global-oneshot is a separate, independent toggle (see README's
+				// timing docs). This is intentional, not an oversight.
 				var oneshot = !!(queryBySuffix("-oneshot") && queryBySuffix("-oneshot").checked);
 				var autoload = !!(queryBySuffix("-autoload") && queryBySuffix("-autoload").checked);
 				var autotrigger = !!(queryBySuffix("-autotrigger") && queryBySuffix("-autotrigger").checked);
@@ -641,10 +649,6 @@
 
 				styleSettings = typeof modularUtils.buildSlotStyleSettings === "function"
 					? modularUtils.buildSlotStyleSettings({
-						globalAnimationTime: (document.getElementById("global-animation-time") && document.getElementById("global-animation-time").value) || "4",
-						globalActiveTime: (globalActiveTime && globalActiveTime.value) || "25",
-						globalInactiveTime: (globalInactiveTime && globalInactiveTime.value) || "420",
-						globalOneshot: !!(document.getElementById("global-oneshot") && document.getElementById("global-oneshot").checked),
 						key: key,
 						switchState: switchState,
 						preview: preview,
@@ -758,7 +762,7 @@
 				} catch (_relayErr2) {}
 			}
 
-			// ── Content Library integration (CONTENT-LIBRARY-PLAN.md, phase 4) ─────
+			// ── Content Library integration (CHANGELOG.md, phase 4) ─────
 			// Two-person's name/info (both sides) are no longer free-typed: each
 			// side has its own -entry-picker (a <select class="storable"> whose
 			// persisted value is a library entryId), with -name/-info (and the
@@ -814,7 +818,7 @@
 				pickerEl.innerHTML = html;
 				// A stale value (its entry was deleted) simply won't match any
 				// <option>, so the select falls back to "" — the corresponding
-				// side then renders nothing, per CONTENT-LIBRARY-PLAN.md's
+				// side then renders nothing, per CHANGELOG.md's
 				// deleted-entry rule.
 				pickerEl.value = currentValue;
 			}
@@ -837,7 +841,7 @@
 				if (infoDisplay) { infoDisplay.value = entry ? entry.info : ""; }
 			}
 
-			// ── Inline edit (CONTENT-LIBRARY-PLAN.md, phase 5) ──────────────────────
+			// ── Inline edit (CHANGELOG.md, phase 5) ──────────────────────
 			// Same as single-person, but tracked per side — editing the left entry
 			// doesn't disable the right picker (and vice versa). A pencil button
 			// (shown only when that side has an entry selected) enables its

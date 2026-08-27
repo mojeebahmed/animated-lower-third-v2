@@ -1,10 +1,10 @@
 /**
- * Memory Slots — generic per-component contract (CONTENT-LIBRARY-PLAN.md
+ * Memory Slots — generic per-component contract (CHANGELOG.md
  * phase 7).
  *
  * Every LT component defines its own memory-slot *reference shape*
  * (single-person: one entryId per slot; two-person: a left+right entryId
- * pair per slot — CONTENT-LIBRARY-PLAN.md §4), but the slot *behavior* is
+ * pair per slot — CHANGELOG.md §4), but the slot *behavior* is
  * identical across components:
  *
  *   • Quick click on an EMPTY slot when an entry is selected → SAVES.
